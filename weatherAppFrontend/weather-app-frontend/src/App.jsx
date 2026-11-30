@@ -11,7 +11,7 @@ const App = () => {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
-      <Route path="/verify" element={<VerifyEmail />} />
+      <Route path="/verify/:verificationCode" element={<VerifyEmail />} />
       <Route path="/resetEmailLink" element={<ResetEmailLink />} />
       <Route path="/reset" element={<ResetPassword />} />
       <Route path="*" element={<Navigate to="/login" />} />

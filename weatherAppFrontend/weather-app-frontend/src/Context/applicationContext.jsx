@@ -34,5 +34,5 @@ const AppContextProvider = ({ children }) => {
   );
 };
 
-export { AppContext };
+export { AppContext, AppContextProvider };
 export default AppContextProvider;
