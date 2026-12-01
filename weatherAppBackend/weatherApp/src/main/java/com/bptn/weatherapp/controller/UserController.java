@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bptn.weatherapp.jpa.User;
 import com.bptn.weatherapp.service.UserService;
 
+/** Exposes user signup, email verification, and login endpoints. */
 @CrossOrigin(exposedHeaders = "Authorization")
 @RestController
 @RequestMapping("/user")
@@ -26,18 +27,21 @@ public class UserController {
     @Autowired
     UserService userService;
 
+    /** Registers the user described in the request body. */
     @PostMapping("/signup")
     public User signup(@RequestBody User user) {
         this.logger.debug("Signing up user: {}", user.getUsername());
         return this.userService.signup(user);
     }
 
+    /** Verifies the email address belonging to the authenticated user. */
     @GetMapping("/verify/email")
     public void verifyEmail() {
         this.logger.debug("Verifying user email");
         this.userService.verifyEmail();
     }
 
+    /** Authenticates a user and returns their JWT in the response headers. */
     @PostMapping("/login")
     public ResponseEntity<User> login(@RequestBody User user) {
         this.logger.debug("Authenticating user: {}", user.getUsername());

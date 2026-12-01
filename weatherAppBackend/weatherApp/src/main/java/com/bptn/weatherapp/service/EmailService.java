@@ -17,6 +17,7 @@ import com.bptn.weatherapp.security.JwtService;
 
 import jakarta.mail.internet.MimeMessage;
 
+/** Sends account-related email using Thymeleaf templates. */
 @Service
 public class EmailService {
 
@@ -37,6 +38,7 @@ public class EmailService {
     @Autowired
     JavaMailSender javaMailSender;
 
+    /** Sends an account verification email without blocking the signup request. */
     @Async
     public void sendVerificationEmail(User user) {
         this.sendEmail(
@@ -48,6 +50,7 @@ public class EmailService {
         );
     }
 
+    /** Renders and sends an email with a user-specific, expiring token. */
     private void sendEmail(User user, String clientParam, String templateName, String emailSubject, long expiration) {
         try {
             Context context = new Context();
@@ -56,6 +59,7 @@ public class EmailService {
             context.setVariable("param", clientParam);
             context.setVariable("token", this.jwtService.generateJwtToken(user.getUsername(), expiration));
 
+            // Render the configured template before composing the message.
             String process = this.templateEngine.process(templateName, context);
 
             MimeMessage mimeMessage = this.javaMailSender.createMimeMessage();
