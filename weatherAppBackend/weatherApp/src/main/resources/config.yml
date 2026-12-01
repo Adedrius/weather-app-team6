@@ -1,0 +1,39 @@
+# JWT Configuration
+jwt:
+  secret: "${WEATHER_JWT_SECRET}"
+  expiration: 86_400_000 # 24 hours
+  issuer: 'Obsidi Academy'
+  audience: WeatherApp
+  prefix: 'Bearer '
+  excluded.urls: >
+    /user/login,
+    /user/signup,
+    /user/reset/*,
+    /test/**,
+    /actuator/**,
+    /error
+
+# Open Weather API Configuration
+api:
+  key: "${WEATHER_API_KEY}"
+  base:
+    url: https://api.openweathermap.org/data/2.5/weather
+
+# Client Configuration
+client:
+  url: http://localhost:3000
+  email:
+    verify:
+      param: verify
+      expiration: 86_400_000 # 24 hours
+    reset:
+      param: reset
+      expiration: 86_400_000 # 24 hours
+
+# H2 Server Configuration
+h2.server:
+  params: >
+    -tcp,
+    -tcpAllowOthers,
+    -tcpPort,
+    9091
