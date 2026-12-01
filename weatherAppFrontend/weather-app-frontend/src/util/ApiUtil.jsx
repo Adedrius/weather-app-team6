@@ -135,3 +135,17 @@ export const resetPasswordApi = async (token, password) => {
     return response;
   }
 };
+
+// Fetches current weather data for a location and optionally saves it to history
+export const getWeatherDataApi = async (token, location, save) => {
+  const url = `${API_BASE_URL}/weathers/${location}/${save}`;
+
+  const config = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+
+  const apiResponse = await axios.get(url, config);
+  return apiResponse;
+};
