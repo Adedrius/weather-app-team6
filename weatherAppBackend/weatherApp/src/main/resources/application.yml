@@ -25,6 +25,20 @@ spring:
     time-zone: America/Toronto
     date-format: "yyyy-MM-dd HH:mm:ss"
 
+  # Email Settings
+  mail:
+    username: ${WEATHER_MAIL_USERNAME:}
+    password: ${WEATHER_MAIL_PASSWORD:}
+    host: smtp.gmail.com
+    port: 587
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
   # Common Database Settings
   sql:
     init:
