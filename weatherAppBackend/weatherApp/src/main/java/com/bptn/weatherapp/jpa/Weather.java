@@ -16,6 +16,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/** JPA entity for weather observations associated with a city and user. */
 @Entity
 @Table(name = "\"Weather\"")
 public class Weather implements Serializable {
@@ -72,6 +73,7 @@ public class Weather implements Serializable {
     @JoinColumn(name = "\"cityId\"")
     private City city;
 
+    // Omit the user back-reference to avoid recursive JSON serialization.
     @ManyToOne
     @JsonIgnore
     @JoinColumn(name = "\"userId\"")

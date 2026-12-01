@@ -5,6 +5,7 @@ import java.util.Date;
 
 import org.springframework.http.HttpStatus;
 
+/** Standard response body containing HTTP status details and a timestamp. */
 public class HttpResponse {
 
     private Date timeStamp;
@@ -13,6 +14,7 @@ public class HttpResponse {
     private String reason;
     private String message;
 
+    /** Creates a response description for the supplied HTTP status and message. */
     public HttpResponse(int httpStatusCode, HttpStatus httpStatus, String reason, String message) {
         this.timeStamp = new Date();
         this.httpStatusCode = httpStatusCode;
@@ -41,6 +43,7 @@ public class HttpResponse {
         return message;
     }
 
+    /** Formats the response fields for readable diagnostic output. */
     @Override
     public String toString() {
         String timeStamp = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss").format(this.timeStamp);

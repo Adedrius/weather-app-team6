@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import com.bptn.weatherapp.provider.factory.YamlPropertySourceFactory;
 
+/** Exposes application settings loaded from the custom YAML property source. */
 @Component
 @PropertySource(value = "classpath:config.yml", factory = YamlPropertySourceFactory.class)
 public class ResourceProvider {
@@ -13,6 +14,7 @@ public class ResourceProvider {
     @Value("${jwt.secret}")
     private String jwtSecret;
 
+    // JWT lifetime and claims are shared by token creation and validation.
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
@@ -40,6 +42,7 @@ public class ResourceProvider {
     @Value("${client.email.verify.param}")
     private String clientVerifyParam;
 
+    // Verification and reset links can use separate parameters and lifetimes.
     @Value("${client.email.verify.expiration}")
     private long clientVerifyExpiration;
 

@@ -28,6 +28,7 @@ import com.bptn.weatherapp.filter.CustomAuthEntryPoint;
 import com.bptn.weatherapp.filter.JwtAuthorizationFilter;
 import com.bptn.weatherapp.provider.ResourceProvider;
 
+/** Configures authentication, authorization, and JWT request filtering. */
 @EnableAsync
 @Configuration
 @EnableWebSecurity
@@ -42,6 +43,7 @@ public class WebSecurityConfig {
     @Autowired
     CustomAuthEntryPoint customAuthEntryPoint;
 
+    /** Prevents the JWT filter from also being registered as a servlet filter. */
     @Bean
     FilterRegistrationBean<JwtAuthorizationFilter> jwtAuthorizationFilterRegistration(
             JwtAuthorizationFilter filter) {
@@ -50,28 +52,33 @@ public class WebSecurityConfig {
         return registration;
     }
 
+    /** Provides the password encoder used for stored user credentials. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /** Exposes Spring Security's configured authentication manager. */
     @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
+    /** Creates path matchers for configured endpoints that do not require authentication. */
     @Bean
     PathPatternRequestMatcher.Builder pathMatcher() {
         return PathPatternRequestMatcher.withDefaults();
     }
 
+    /** Converts configured public URL patterns into request matchers. */
     private RequestMatcher[] getMatchers(PathPatternRequestMatcher.Builder pathMatcher) {
         return Arrays.stream(this.provider.getJwtExcludedUrls())
                 .map(pathMatcher::matcher)
                 .toArray(RequestMatcher[]::new);
     }
 
+    /** Builds the test security chain, including access to the H2 console. */
     @Bean("test")
     @Profile("test")
     SecurityFilterChain securityFilterChainTest(HttpSecurity http, PathPatternRequestMatcher.Builder pathMatcher)
@@ -89,6 +96,7 @@ public class WebSecurityConfig {
         return http.build();
     }
 
+    /** Builds the default stateless security chain for application requests. */
     @Bean
     @ConditionalOnMissingBean(SecurityFilterChain.class)
     SecurityFilterChain securityFilterChain(HttpSecurity http, PathPatternRequestMatcher.Builder pathMatcher)

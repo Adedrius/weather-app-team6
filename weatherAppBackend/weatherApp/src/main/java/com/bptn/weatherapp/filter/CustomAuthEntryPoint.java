@@ -12,6 +12,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Routes authentication failures through the application's exception handlers. */
 @Component
 public class CustomAuthEntryPoint implements AuthenticationEntryPoint {
 
@@ -19,6 +20,7 @@ public class CustomAuthEntryPoint implements AuthenticationEntryPoint {
     @Qualifier("handlerExceptionResolver")
     HandlerExceptionResolver resolver;
 
+    /** Delegates an unauthenticated request failure to Spring's exception resolver. */
     @Override
     public void commence(HttpServletRequest req, HttpServletResponse res, AuthenticationException ex)
             throws IOException {

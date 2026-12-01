@@ -11,12 +11,14 @@ import org.springframework.stereotype.Service;
 import com.bptn.weatherapp.jpa.User;
 import com.bptn.weatherapp.repository.UserRepository;
 
+/** Loads application users for Spring Security authentication. */
 @Service("UserDetailsService")
 public class CustomUserDetailsService implements UserDetailsService {
 
     @Autowired
     UserRepository userRepository;
 
+    /** Finds the named user or reports that no matching account exists. */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         Optional<User> opt = this.userRepository.findByUsername(username);
