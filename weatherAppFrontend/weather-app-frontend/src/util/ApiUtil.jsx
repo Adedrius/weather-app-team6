@@ -136,6 +136,28 @@ export const resetPasswordApi = async (token, password) => {
   }
 };
 
+/** Requests a password-reset email for the supplied email address. */
+export const resetEmailLinkApi = async (emailId) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/reset/${encodeURIComponent(emailId)}`;
+    const apiResponse = await axios.get(url);
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    response = frameResponse(
+      0,
+      err?.response?.data?.message || err.message
+    );
+    console.error(err);
+  } finally {
+    return response;
+  }
+};
+
 // Fetches current weather data for a location and optionally saves it to history
 export const getWeatherDataApi = async (token, location, save) => {
   const url = `${API_BASE_URL}/weathers/${location}/${save}`;

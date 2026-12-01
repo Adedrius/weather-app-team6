@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 import { EMAIL_MAX_LENGTH } from "../common/constants";
+import { resetEmailLinkApi } from "../util/ApiUtil";
 
 // yup validations for all fields in the resetEmail page
 const ResetEmailSchema = Yup.object().shape({
@@ -15,9 +16,16 @@ const ResetEmailSchema = Yup.object().shape({
 });
 
 export default function ResetEmailLink() {
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast("Email Id is displayed on console.log");
+  /** Requests a reset link and reports the result without exposing account status. */
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await resetEmailLinkApi(values.email);
+
+    if (apiResponse.status === 1) {
+      toast.success("If the email is registered, you will receive a password reset link.");
+      actions.resetForm();
+    } else {
+      toast.error(apiResponse.payLoad);
+    }
   };
 
   return (
