@@ -27,6 +27,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/** Authenticates requests that provide a valid bearer JWT. */
 @Component
 public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
@@ -42,6 +43,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     @Qualifier("handlerExceptionResolver")
     HandlerExceptionResolver resolver;
 
+    /** Creates an authenticated principal and attaches request details. */
     private Authentication getAuthentication(String username, HttpServletRequest req) {
         UsernamePasswordAuthenticationToken userPasswordAuthToken =
                 new UsernamePasswordAuthenticationToken(username, null, null);
@@ -49,6 +51,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         return userPasswordAuthToken;
     }
 
+    /** Checks whether the request header begins with the configured token prefix. */
     private boolean isJwtPrefixValid(String header) {
         logger.debug("Authorization Header Present: {}", Optional.ofNullable(header).isPresent());
 
@@ -57,6 +60,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
                 .isPresent();
     }
 
+    /** Validates any supplied JWT and continues the servlet filter chain. */
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain filterChain)
             throws ServletException, IOException {
@@ -68,6 +72,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
                 if (this.isJwtPrefixValid(header)) {
                     String username = this.jwtService.getSubject(header.substring(this.provider.getJwtPrefix().length()));
+                    // Set the authenticated principal so downstream security checks can authorize the request.
                     SecurityContextHolder.getContext().setAuthentication(this.getAuthentication(username, req));
                     logger.debug("User Authorized: {}", username);
                 }

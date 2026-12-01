@@ -15,6 +15,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+/** JPA entity representing a country and its associated cities. */
 @Entity
 @Table(name = "\"Country\"")
 public class Country implements Serializable {
@@ -29,6 +30,7 @@ public class Country implements Serializable {
     @Column(name = "\"countryCode\"")
     private String countryCode;
 
+    // Cities are cascaded with the country and linked back through "country".
     @JsonBackReference
     @OneToMany(mappedBy = "country", cascade = CascadeType.ALL)
     private List<City> cities = new ArrayList<>();
@@ -60,6 +62,7 @@ public class Country implements Serializable {
         this.cities = cities;
     }
 
+    /** Adds a city and synchronizes its owning country reference. */
     public City addCity(City city) {
         this.getCities().add(city);
         city.setCountry(this);

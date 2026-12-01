@@ -18,6 +18,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+/** JPA entity for a city and its country and weather relationships. */
 @Entity
 @Table(name = "\"City\"")
 public class City implements Serializable {
@@ -42,11 +43,13 @@ public class City implements Serializable {
     @Column(name = "\"weatherCityId\"")
     private Integer weatherCityId;
 
+    // The owning city-country relationship is serialized without recursion.
     @ManyToOne
     @JsonManagedReference
     @JoinColumn(name = "\"countryId\"")
     private Country country;
 
+    // Weather records refer back to this city through the mapped relationship.
     @JsonBackReference
     @OneToMany(mappedBy = "city")
     private List<Weather> weathers = new ArrayList<>();

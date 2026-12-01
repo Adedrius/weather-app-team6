@@ -12,8 +12,10 @@ import org.springframework.core.io.support.PropertySourceFactory;
 import org.springframework.lang.Nullable;
 import org.springframework.util.StringUtils;
 
+/** Loads YAML resources as property sources for Spring configuration. */
 public class YamlPropertySourceFactory implements PropertySourceFactory {
 
+    /** Converts the supplied YAML resource into a Spring property source. */
     @Override
     public PropertySource<?> createPropertySource(@Nullable String name, EncodedResource resource) throws IOException {
         Properties loadedProperties = this.loadYamlIntoProperties(resource.getResource());
@@ -23,6 +25,7 @@ public class YamlPropertySourceFactory implements PropertySourceFactory {
                 loadedProperties);
     }
 
+    /** Flattens the YAML resource into Java properties. */
     private Properties loadYamlIntoProperties(Resource resource) {
         YamlPropertiesFactoryBean factory = new YamlPropertiesFactoryBean();
         factory.setResources(resource);

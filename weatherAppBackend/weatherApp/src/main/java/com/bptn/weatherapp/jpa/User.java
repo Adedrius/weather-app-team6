@@ -17,6 +17,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+/** JPA entity containing a user's account details and saved weather records. */
 @Entity
 @Table(name = "\"User\"")
 public class User implements Serializable {
@@ -37,6 +38,7 @@ public class User implements Serializable {
 
     private String username;
 
+    // Never include a stored password in JSON responses.
     @JsonProperty(access = Access.WRITE_ONLY)
     private String password;
 
@@ -51,6 +53,7 @@ public class User implements Serializable {
     @Column(name = "\"createdOn\"")
     private Timestamp createdOn;
 
+    // Weather records are managed separately and omitted from serialized users.
     @JsonIgnore
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER)
     private List<Weather> weathers;
