@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import { AppContext } from "../Context/applicationContext";
+import { loginApi } from "../util/ApiUtil";
 import {
   USERNAME_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
@@ -29,10 +31,22 @@ const LoginSchema = Yup.object().shape({
 
 export default function Login() {
   const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  const appContext = useContext(AppContext);
 
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast("Login successful.Check console.log for values");
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await loginApi(values.username, values.password);
+    const payLoad = apiResponse.payLoad;
+
+    if (apiResponse.status === 1) {
+      appContext.setSession(payLoad); // storing the token and username into cookies
+      console.log(payLoad);
+      navigate("/");
+      toast("Login successful");
+    } else {
+      actions.resetForm(); // reset form
+      toast(apiResponse.payLoad);
+    }
   };
 
   // Handle toggle for Eye icon (password)
