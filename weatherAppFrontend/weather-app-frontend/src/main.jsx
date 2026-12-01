@@ -4,7 +4,11 @@ import { CookiesProvider } from 'react-cookie';
 import { createRoot } from 'react-dom/client';
 import { Toaster } from 'react-hot-toast';
 import './index.css';
+<<<<<<< HEAD
 import App from "./App/App.jsx";
+=======
+import App from './App/App.jsx';
+>>>>>>> origin/main
 import { AppContextProvider } from './Context/applicationContext.jsx';
 
 createRoot(document.getElementById('root')).render(

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { Link, useNavigate, useParams } from "react-router-dom";
 // Eye icon to display or hide password
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import { resetPasswordApi } from "../util/ApiUtil";
 import {
   PASSWORD_MIN_LENGTH,
   PASSWORD_MAX_LENGTH,
@@ -39,15 +40,22 @@ export default function ResetPassword() {
 
   let navigate = useNavigate(); // useNavigate hook which helps us to re-direct to the respective route
 
-  const onFormSubmit = async (values) => {
-    toast("Token and password is displayed in console.log");
-    console.log(verificationToken);
-    console.log(values.password);
+  // Submit verificationToken and new password, redirect to /login on success or reset on failure
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await resetPasswordApi(verificationToken, values.password);
+
+    if (apiResponse.status === 1) {
+      toast("Password reset successful");
+      navigate("/login");
+    } else {
+      actions.resetForm();
+      toast(apiResponse.payLoad);
+    }
   };
 
   // handle toggle for Eye icon
   const toggle = () => {
-    setOpen(!open);
+    setOpen((prev) => !prev);
   };
 
   return (

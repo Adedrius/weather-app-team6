@@ -14,7 +14,7 @@ public class WebClientConfig {
     ResourceProvider provider;
 
     @Bean
-    WebClient webClient(WebClient.Builder builder) {
-        return builder.baseUrl(this.provider.getApiBaseUrl()).build();
+    WebClient webClient() {
+        return WebClient.builder().baseUrl(this.provider.getApiBaseUrl()).build();
     }
 }
