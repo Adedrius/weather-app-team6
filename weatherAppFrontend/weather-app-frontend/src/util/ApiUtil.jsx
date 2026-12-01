@@ -149,3 +149,33 @@ export const getWeatherDataApi = async (token, location, save) => {
   const apiResponse = await axios.get(url, config);
   return apiResponse;
 };
+
+// Fetches all weather history records for the authenticated user
+export const getHistoryWeatherDataApi = async (token) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/weathers`;
+    const config = {
+      headers: {
+        Authorization: frameToken(token),
+      },
+    };
+
+    const apiResponse = await axios.get(url, config);
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(
+        0,
+        err.response.data?.message || "Invalid request. Please try again later."
+      );
+    }
+    console.error(err);
+  } finally {
+    return response;
+  }
+};
