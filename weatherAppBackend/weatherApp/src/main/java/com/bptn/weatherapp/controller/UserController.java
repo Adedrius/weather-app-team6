@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,5 +50,13 @@ public class UserController {
         HttpHeaders jwtHeader = this.userService.generateJwtHeader(authenticatedUser.getUsername());
         this.logger.debug("Authentication successful for user: {}", authenticatedUser.getUsername());
         return new ResponseEntity<>(authenticatedUser, jwtHeader, HttpStatus.OK);
+    }
+
+    /** Requests a password-reset email for the supplied address. */
+    @GetMapping("/reset/{emailId}")
+    public void sendResetPasswordEmail(@PathVariable String emailId) {
+        // The service intentionally handles unknown addresses without exposing account existence.
+        this.logger.debug("Sending password reset email to {}", emailId);
+        this.userService.sendResetPasswordEmail(emailId);
     }
 }
