@@ -79,7 +79,7 @@ export default function Signup() {
 
   // Handle toggle for Eye icon (password)
   const toggle = () => {
-    setOpen(!open);
+    setOpen((prev) => !prev);
   };
 
   return (
@@ -95,174 +95,163 @@ export default function Signup() {
       validationSchema={SignupSchema}
       onSubmit={onFormSubmit}
     >
-      <div className="flex flex-col items-center min-h-screen pt-6 sm:justify-center sm:pt-0 b">
-        <div>
+      <div className="flex flex-col items-center justify-center min-h-screen px-4 py-6">
+        <div className="flex flex-col items-center text-center">
           <img
-            alt=""
+            alt="Weather app logo"
             className="h-20 w-20"
             src="https://cdn-icons-png.flaticon.com/512/4052/4052984.png"
           />
-          <h3 className="text-4xl font-bold text-purple-800">Join us !</h3>
+          <h3 className="mt-2 text-4xl font-bold text-purple-800">Join us !</h3>
         </div>
 
-        <div className="w-full px-6 py-4 mt-6 overflow-hidden bg-white shadow-md sm:max-w-lg sm:rounded-lg">
-          <Form>
-            <div className="mt-4">
+        <div className="w-full max-w-lg px-4 py-5 mt-6 bg-white shadow-md rounded-lg sm:px-6 sm:py-6">
+          <Form className="space-y-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="firstName"
               >
                 First Name
               </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  name="firstName"
-                  placeholder="Enter your first name"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  {" "}
-                  <ErrorMessage name="firstName" />
-                </div>
+              <Field
+                id="firstName"
+                type="text"
+                name="firstName"
+                placeholder="Enter your first name"
+                className="block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+              />
+              <div className="text-red-600 text-xs italic mt-1 text-left">
+                <ErrorMessage name="firstName" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="lastName"
               >
                 Last Name
               </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  name="lastName"
-                  placeholder="Enter your last name"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  {" "}
-                  <ErrorMessage name="lastName" />
-                </div>
+              <Field
+                id="lastName"
+                type="text"
+                name="lastName"
+                placeholder="Enter your last name"
+                className="block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+              />
+              <div className="text-red-600 text-xs italic mt-1 text-left">
+                <ErrorMessage name="lastName" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="username"
               >
                 Username
               </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  name="username"
-                  placeholder="Enter your username"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  {" "}
-                  <ErrorMessage name="username" />
-                </div>
+              <Field
+                id="username"
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                className="block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+              />
+              <div className="text-red-600 text-xs italic mt-1 text-left">
+                <ErrorMessage name="username" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="phone"
               >
                 Phone
               </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  name="phone"
-                  placeholder="Enter your phone number"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  {" "}
-                  <ErrorMessage name="phone" />
-                </div>
+              <Field
+                id="phone"
+                type="text"
+                name="phone"
+                placeholder="Enter your phone number"
+                className="block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+              />
+              <div className="text-red-600 text-xs italic mt-1 text-left">
+                <ErrorMessage name="phone" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="email"
               >
                 Email
               </label>
-              <div className="flex flex-col items-start">
-                <Field
-                  type="text"
-                  name="email"
-                  placeholder="Enter your email"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                />
-                <div className="text-red-600 text-xs italic">
-                  {" "}
-                  <ErrorMessage name="email" />
-                </div>
+              <Field
+                id="email"
+                type="text"
+                name="email"
+                placeholder="Enter your email"
+                className="block w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+              />
+              <div className="text-red-600 text-xs italic mt-1 text-left">
+                <ErrorMessage name="email" />
               </div>
             </div>
 
-            <div className="mt-4">
+            <div>
               <label
-                className="block text-purple-700 text-md mb-2 text-left"
-                htmlFor="grid-first-name"
+                className="block text-purple-700 text-md mb-1 text-left"
+                htmlFor="password"
               >
                 Password
               </label>
-              <div className="flex flex-row items-start">
+              <div className="flex items-center gap-2">
                 <Field
-                  type={open === false ? "password" : "text"}
+                  id="password"
+                  type={open ? "text" : "password"}
                   name="password"
                   placeholder="Enter your password"
-                  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                  className="block w-full min-w-0 border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                 />
-                <span className="text-2xl">
-                  {open === false ? (
-                    <AiFillEye onClick={toggle} />
-                  ) : (
-                    <AiFillEyeInvisible onClick={toggle} />
-                  )}
-                </span>
+                <button
+                  type="button"
+                  onClick={toggle}
+                  aria-label={open ? "Hide password" : "Show password"}
+                  className="text-2xl text-gray-600 hover:text-purple-700 shrink-0"
+                >
+                  {open ? <AiFillEyeInvisible /> : <AiFillEye />}
+                </button>
               </div>
-              <div className="text-red-600 text-xs italic">
-                {" "}
+              <div className="text-red-600 text-xs italic mt-1 text-left">
                 <ErrorMessage name="password" />
               </div>
             </div>
 
-            <div className="flex items-center mt-4">
+            <div className="pt-2">
               <button
                 type="submit"
-                className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 transform bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600"
+                className="w-full px-4 py-2 tracking-wide text-white transition-colors duration-200 bg-purple-700 rounded-md hover:bg-purple-600 focus:outline-none focus:bg-purple-600"
               >
                 Register
               </button>
             </div>
           </Form>
 
-          <div className="mt-4 text-grey-600">
+          <div className="mt-4 text-sm text-gray-600 text-left">
             Already have an account?{" "}
-            <span>
-              <Link to="/login" className="text-purple-600 hover:underline">
-                Log in
-              </Link>
-            </span>
+            <Link to="/login" className="text-purple-600 hover:underline">
+              Log in
+            </Link>
           </div>
 
-          <div className="my-6 space-y-2">
-            <div className="flex items-center justify-center w-full p-2 space-x-4 border rounded-md focus:ring-2 focus:ring-offset-1 dark:border-gray-400 focus:ring-violet-400">
-              <p>Powered by</p>
-              <img className="w-20 h-10" src={BPTN} />
+          <div className="mt-6">
+            <div className="flex items-center justify-center w-full p-2 space-x-3 border rounded-md dark:border-gray-400">
+              <p className="text-sm">Powered by</p>
+              <img alt="BPTN" className="w-20 h-10 object-contain" src={BPTN} />
             </div>
           </div>
         </div>
