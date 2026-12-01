@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import { AppContext } from "../../Context/applicationContext";
+import { AppContext } from "../Context/applicationContext";
 
 const Header = (props) => {
   const appContext = useContext(AppContext);
