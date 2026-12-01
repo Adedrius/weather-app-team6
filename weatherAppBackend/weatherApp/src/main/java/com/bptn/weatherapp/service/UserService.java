@@ -126,4 +126,15 @@ public class UserService {
         );
         return headers;
     }
+
+    /** Sends a password-reset email when the supplied email belongs to a user. */
+    public void sendResetPasswordEmail(String emailId) {
+        Optional<User> user = this.userRepository.findByEmailId(emailId);
+        if (user.isPresent()) {
+            this.emailService.sendResetPasswordEmail(user.get());
+        } else {
+            // Avoid exposing account existence beyond the application's debug logs.
+            this.logger.debug("No user found for password reset email: {}", emailId);
+        }
+    }
 }
