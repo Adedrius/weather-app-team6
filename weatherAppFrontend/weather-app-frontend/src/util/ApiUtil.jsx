@@ -76,3 +76,62 @@ export const verifyEmailApi = async (token) => {
     return response;
   }
 };
+
+// Login API from the backend
+export const loginApi = async (username, password) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/login`;
+    const apiResponse = await axios.post(url, { username, password });
+
+    if (apiResponse.status === 200) {
+      const payLoad = {
+        token: apiResponse.headers.authorization,
+        username: apiResponse.data.username,
+      };
+      response = frameResponse(1, payLoad);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(
+        0,
+        err.response.data?.message || "Invalid request. Please try again later."
+      );
+    }
+    console.error(err);
+  } finally {
+    return response;
+  }
+};
+
+// Reset Password API from the backend
+export const resetPasswordApi = async (token, password) => {
+  let response = frameResponse();
+
+  try {
+    const url = `${API_BASE_URL}/user/reset`;
+    const headers = {
+      Authorization: frameToken(token),
+    };
+
+    const apiResponse = await axios.post(url, null, {
+      headers,
+      params: { password },
+    });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1);
+    }
+  } catch (err) {
+    if (err.response) {
+      response = frameResponse(
+        0,
+        err.response.data?.message || "Invalid request. Please try again later."
+      );
+    }
+    console.error(err);
+  } finally {
+    return response;
+  }
+};
