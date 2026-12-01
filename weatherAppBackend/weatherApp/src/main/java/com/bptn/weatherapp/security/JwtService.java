@@ -4,6 +4,11 @@ import static com.auth0.jwt.algorithms.Algorithm.HMAC512;
 
 import java.util.Date;
 
+<<<<<<< HEAD
+=======
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+>>>>>>> origin/main
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -14,6 +19,11 @@ import com.bptn.weatherapp.provider.ResourceProvider;
 @Component
 public class JwtService {
 
+<<<<<<< HEAD
+=======
+    final Logger logger = LoggerFactory.getLogger(this.getClass());
+
+>>>>>>> origin/main
     @Autowired
     ResourceProvider provider;
 

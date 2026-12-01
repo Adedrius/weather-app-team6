@@ -1,12 +1,21 @@
+<<<<<<< HEAD
+import React, { useContext, useState } from "react";
+=======
 import React, { useState, useContext } from "react";
+>>>>>>> origin/main
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import BPTN from "../images/BPTN.png";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+<<<<<<< HEAD
+import { AppContext } from "../Context/applicationContext";
+import { loginApi } from "../util/ApiUtil";
+=======
 import { loginApi } from "../util/ApiUtil";
 import { AppContext } from "../Context/applicationContext";
+>>>>>>> origin/main
 import {
   USERNAME_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
@@ -34,18 +43,30 @@ export default function Login() {
   const navigate = useNavigate();
   const appContext = useContext(AppContext);
 
+<<<<<<< HEAD
+=======
   // Submit credentials, store session data on success, or reset form and show error toast
+>>>>>>> origin/main
   const onFormSubmit = async (values, actions) => {
     const apiResponse = await loginApi(values.username, values.password);
     const payLoad = apiResponse.payLoad;
 
     if (apiResponse.status === 1) {
+<<<<<<< HEAD
+      appContext.setSession(payLoad); // storing the token and username into cookies
+      console.log(payLoad);
+      navigate("/");
+      toast("Login successful");
+    } else {
+      actions.resetForm(); // reset form
+=======
       appContext.setSession(payLoad);
       console.log(payLoad);
       toast("Login successful");
       // navigate("/home"); // Update route if a later exercise navigates after login
     } else {
       actions.resetForm();
+>>>>>>> origin/main
       toast(apiResponse.payLoad);
     }
   };
