@@ -50,6 +50,18 @@ public class EmailService {
         );
     }
 
+    /** Sends an asynchronous password-reset email with a time-limited link. */
+    @Async
+    public void sendResetPasswordEmail(User user) {
+        this.sendEmail(
+                user,
+                this.provider.getClientResetParam(),
+                "reset_password",
+                "Reset your password",
+                this.provider.getClientResetExpiration()
+        );
+    }
+
     /** Renders and sends an email with a user-specific, expiring token. */
     private void sendEmail(User user, String clientParam, String templateName, String emailSubject, long expiration) {
         try {
