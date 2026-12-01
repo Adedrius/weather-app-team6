@@ -95,7 +95,7 @@ spring:
 
   # Database Settings
   sql.init:
-    mode: always
+    mode: never
     continue-on-error: false
   datasource:
     url: jdbc:h2:mem:testdb
@@ -104,7 +104,6 @@ spring:
     driverClassName: org.h2.Driver
   jpa:
     hibernate.ddl-auto: create-drop
-    defer-datasource-initialization: true
     database-platform: org.hibernate.dialect.H2Dialect
   h2:
     console:
