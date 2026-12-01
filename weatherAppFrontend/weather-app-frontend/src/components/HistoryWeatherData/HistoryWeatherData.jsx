@@ -1,7 +1,12 @@
 import React from "react";
+import NoHistoryWeatherData from "./NoHistoryWeatherData";
 
 const HistoryWeatherData = () => {
-  return <div>History Weather Data</div>;
+  return (
+    <div>
+      <NoHistoryWeatherData />
+    </div>
+  );
 };
 
 export default HistoryWeatherData;
