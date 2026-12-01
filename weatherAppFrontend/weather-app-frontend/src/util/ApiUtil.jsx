@@ -48,3 +48,31 @@ export const signUpApi = async (
     return response;
   }
 };
+
+export const verifyEmailApi = async (token) => {
+  let response = frameResponse();
+
+  try {
+    // Confirm the exact verification path with your backend/team
+    const url = `${API_BASE_URL}/user/verify`;
+    const headers = {
+      Authorization: frameToken(token),
+    };
+
+    const apiResponse = await axios.get(url, { headers });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      response = frameResponse(
+        0,
+        error.response.data?.message || "Invalid request. Please try again later."
+      );
+    }
+    console.error(error);
+  } finally {
+    return response;
+  }
+};
