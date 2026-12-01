@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
 // Eye icon to display or hide password
 import { AiFillEyeInvisible, AiFillEye } from "react-icons/ai";
+import { signUpApi } from "../util/ApiUtil";
 
 import {
   FIRSTNAME_MIN_LENGTH,
@@ -54,9 +55,26 @@ const SignupSchema = Yup.object().shape({
 export default function Signup() {
   const [open, setOpen] = useState(false);
 
-  const onFormSubmit = async (values) => {
-    console.log(values);
-    toast(`Congratulations on successfully signing up!!`);
+  // Submit form values to the signup endpoint and notify the user
+  const onFormSubmit = async (values, actions) => {
+    const apiResponse = await signUpApi(
+      values.firstName,
+      values.lastName,
+      values.username,
+      values.phone,
+      values.email,
+      values.password
+    );
+
+    if (apiResponse.status === 1) {
+      toast(
+        `Congratulations on successfully signing up!! Verification email has been sent to ${values.email}`
+      );
+      actions.resetForm();
+    } else {
+      toast(apiResponse.payLoad);
+      actions.resetForm();
+    }
   };
 
   // Handle toggle for Eye icon (password)
