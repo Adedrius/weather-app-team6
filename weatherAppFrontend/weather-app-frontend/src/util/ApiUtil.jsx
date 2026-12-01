@@ -77,12 +77,33 @@ export const verifyEmailApi = async (token) => {
   }
 };
 
+<<<<<<< HEAD
+=======
 // Login API from the backend
+>>>>>>> origin/main
 export const loginApi = async (username, password) => {
   let response = frameResponse();
 
   try {
     const url = `${API_BASE_URL}/user/login`;
+<<<<<<< HEAD
+    const apiResponse = await axios.post(url, {
+      username,
+      password,
+    });
+
+    if (apiResponse.status === 200) {
+      response = frameResponse(1, apiResponse.data);
+    }
+  } catch (error) {
+    if (error.response) {
+      response = frameResponse(
+        0,
+        error.response.data?.message || "Invalid request. Please try again later."
+      );
+    }
+    console.error(error);
+=======
     const apiResponse = await axios.post(url, { username, password });
 
     if (apiResponse.status === 200) {
@@ -131,6 +152,7 @@ export const resetPasswordApi = async (token, password) => {
       );
     }
     console.error(err);
+>>>>>>> origin/main
   } finally {
     return response;
   }
