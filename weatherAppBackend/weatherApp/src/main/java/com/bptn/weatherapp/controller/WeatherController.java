@@ -1,5 +1,7 @@
 package com.bptn.weatherapp.controller;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,5 +36,14 @@ public class WeatherController {
         logger.debug("City: {}, Save: {}", city, save);
 
         return this.weatherService.getWeather(city, save);
+    }
+
+    // Retrieves the authenticated user's latest 10 weather records.
+    @GetMapping
+    public List<Weather> getWeather() {
+
+        logger.debug("Retrieving weather list");
+
+        return this.weatherService.getWeathers();
     }
 }
