@@ -1,29 +1,26 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { getFavouriteCitiesApi } from "../../util/ApiUtil";
+import {
+  getFavouriteCitiesApi,
+  extractFavouriteList,
+  getFavouriteId,
+} from "../../util/ApiUtil";
 import useTokenExpiration from "../../util/useTokenExpiration";
 import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
 import NoFavouriteCityPresent from "./NoFavouriteCityPresent";
 import DisplayFavouriteCity from "./DisplayFavouriteCity";
-
-const extractFavouriteList = (payload) => {
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload.data)) return payload.data;
-  if (Array.isArray(payload.content)) return payload.content;
-  if (Array.isArray(payload.favourites)) return payload.favourites;
-  if (Array.isArray(payload.favouriteCities)) return payload.favouriteCities;
-  return [];
-};
+import LoadingIndicator from "../LoadingIndicator";
 
 const FavouriteCities = ({ currentUser }) => {
   const token = currentUser?.token;
   const tokenExpired = useTokenExpiration(token);
 
+  const [apiTokenExpired, setApiTokenExpired] = useState(false);
   const [favouriteCities, setFavouriteCities] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
+  // Fetch all favourite cities belonging to the user
   const fetchFavouriteCities = useCallback(async (authToken) => {
     setLoading(true);
     setErrorMessage("");
@@ -33,53 +30,78 @@ const FavouriteCities = ({ currentUser }) => {
       setFavouriteCities(extractFavouriteList(data));
     } catch (error) {
       console.error("Failed to load favourite cities:", error);
+
       setFavouriteCities([]);
-      setErrorMessage("Unable to load favourite cities right now.");
+
+      if (error.response?.status === 401) {
+        setApiTokenExpired(true);
+      }
+
+      setErrorMessage(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to load favourite cities right now."
+      );
     } finally {
       setLoading(false);
     }
   }, []);
 
+  // Fetch favourites when the component mounts
   useEffect(() => {
     if (!token || tokenExpired) {
       setFavouriteCities([]);
+      setLoading(false);
       return;
     }
 
     fetchFavouriteCities(token);
   }, [token, tokenExpired, fetchFavouriteCities]);
 
+  // Track the favourite currently being deleted
   const handleDeleteStart = (id) => {
+    setErrorMessage("");
     setDeletingId(id);
   };
 
+  // Remove the deleted favourite from the displayed list
   const handleDeleteSuccess = (deletedId) => {
     setFavouriteCities((prev) =>
       prev.filter(
-        (item) => (item?.id ?? item?.favouriteId ?? item?.cityId) !== deletedId
+        (item) => String(getFavouriteId(item)) !== String(deletedId)
       )
     );
+
     setDeletingId(null);
   };
 
-  const handleDeleteError = (_id, message) => {
-    setErrorMessage(message || "Unable to remove favourite city.");
+  // Handle unsuccessful deletion requests
+  const handleDeleteError = (_id, error) => {
+    if (error.response?.status === 401) {
+      setApiTokenExpired(true);
+    }
+
+    setErrorMessage(
+      error.response?.data?.message ||
+        error.message ||
+        "Unable to remove favourite city."
+    );
+
     setDeletingId(null);
   };
 
-  if (tokenExpired) {
+  // Display expired session page
+  if (tokenExpired || apiTokenExpired) {
     return <TokenExpirationPage />;
   }
 
+  // Display loading indicator
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh] text-gray-600">
-        Loading favourite cities...
-      </div>
-    );
+    return <LoadingIndicator />;
   }
 
-  if (errorMessage) {
+  // Display API errors
+  if (errorMessage && favouriteCities.length === 0) {
     return (
       <div className="max-w-4xl mx-auto p-6 text-center text-red-600">
         {errorMessage}
@@ -87,25 +109,36 @@ const FavouriteCities = ({ currentUser }) => {
     );
   }
 
+  // Display empty favourites page
   if (!favouriteCities || favouriteCities.length === 0) {
     return <NoFavouriteCityPresent />;
   }
 
+  // Display favourite cities in a responsive grid
   return (
     <div className="max-w-6xl mx-auto p-6">
       <h2 className="text-2xl font-semibold text-gray-900 mb-6">
         Favourite Cities
       </h2>
 
+      {errorMessage && (
+        <p role="alert" className="mb-4 text-red-600">
+          {errorMessage}
+        </p>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {favouriteCities.map((city, index) => {
-          const itemId = city?.id ?? city?.favouriteId ?? city?.cityId ?? index;
+          const itemId = getFavouriteId(city) ?? index;
+
           return (
             <DisplayFavouriteCity
               key={itemId}
               city={city}
               token={token}
-              loadOnDelete={deletingId !== itemId}
+              loadOnDelete={
+                deletingId === null && getFavouriteId(city) != null
+              }
               onDeleteStart={handleDeleteStart}
               onDeleteSuccess={handleDeleteSuccess}
               onDeleteError={handleDeleteError}

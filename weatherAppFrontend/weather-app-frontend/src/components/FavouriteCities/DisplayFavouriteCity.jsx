@@ -1,5 +1,8 @@
 import React from "react";
-import { deleteFavouriteCityApi } from "../../util/ApiUtil";
+import {
+  deleteFavouriteCityApi,
+  getFavouriteId,
+} from "../../util/ApiUtil";
 
 const DisplayFavouriteCity = ({
   city,
@@ -9,27 +12,40 @@ const DisplayFavouriteCity = ({
   onDeleteSuccess,
   onDeleteError,
 }) => {
-  // Adjust field names below once you verify the exact backend DTO shape
-  const favouriteId = city?.id ?? city?.favouriteId ?? city?.cityId;
-  const cityName = city?.cityName ?? city?.name ?? "Unknown City";
-  const country = city?.country ?? city?.countryCode ?? "";
-  const latitude = city?.latitude ?? city?.lat ?? "N/A";
-  const longitude = city?.longitude ?? city?.lon ?? city?.lng ?? "N/A";
-  const lastUpdated =
-    city?.lastUpdated ?? city?.updatedAt ?? city?.createdAt ?? "Recently";
+  // Extract the favourite record and associated city
+  const favouriteId = getFavouriteId(city);
+  const details = city?.city ?? city;
 
+  const cityName = details?.name ?? city?.cityName ?? "Unknown City";
+
+  const country =
+    details?.country?.countryCode ??
+    details?.countryCode ??
+    (typeof details?.country === "string" ? details.country : "");
+
+  const latitude = details?.latitude ?? details?.lat ?? "N/A";
+
+  const longitude =
+    details?.longitude ?? details?.lon ?? details?.lng ?? "N/A";
+
+  const lastUpdated =
+    city?.createdOn ??
+    city?.lastUpdated ??
+    city?.updatedAt ??
+    city?.createdAt ??
+    "Recently";
+
+  // Delete the favourite and notify the parent component
   const handleDelete = async () => {
-    if (!favouriteId || !token || loadOnDelete) {
-      return;
-    }
+    if (favouriteId == null || !token || !loadOnDelete) return;
 
     onDeleteStart?.(favouriteId);
-    const result = await deleteFavouriteCityApi(token, favouriteId);
 
-    if (result !== null) {
+    try {
+      await deleteFavouriteCityApi(token, favouriteId);
       onDeleteSuccess?.(favouriteId);
-    } else {
-      onDeleteError?.(favouriteId, "Failed to delete favourite city.");
+    } catch (error) {
+      onDeleteError?.(favouriteId, error);
     }
   };
 
@@ -38,12 +54,17 @@ const DisplayFavouriteCity = ({
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">{cityName}</h3>
-            {country && <p className="text-sm text-gray-500">{country}</p>}
+            <h3 className="text-lg font-semibold text-gray-900">
+              {cityName}
+            </h3>
+
+            {country && (
+              <p className="text-sm text-gray-500">{country}</p>
+            )}
           </div>
         </div>
 
-        {/* Latitude and Longitude with icons */}
+        {/* Latitude and longitude information */}
         <div className="mt-4 space-y-2 text-sm text-gray-700">
           <div className="flex items-center gap-2">
             <svg
@@ -60,8 +81,11 @@ const DisplayFavouriteCity = ({
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
+
             <span>
-              <strong className="font-medium text-gray-900">Lat:</strong>{" "}
+              <strong className="font-medium text-gray-900">
+                Lat:
+              </strong>{" "}
               {latitude}
             </span>
           </div>
@@ -82,14 +106,18 @@ const DisplayFavouriteCity = ({
               <line x1="2" y1="12" x2="22" y2="12" />
               <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
             </svg>
+
             <span>
-              <strong className="font-medium text-gray-900">Lon:</strong>{" "}
+              <strong className="font-medium text-gray-900">
+                Lon:
+              </strong>{" "}
               {longitude}
             </span>
           </div>
         </div>
       </div>
 
+      {/* Last updated information and delete button */}
       <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-3">
         <span className="text-xs text-gray-500">
           Last updated: {lastUpdated}
