@@ -147,7 +147,7 @@ export const resetPasswordApi = async (token, password) => {
   }
 };
 
-/** Requests a password-reset email for the supplied email address. */
+// Requests a password-reset email
 export const resetEmailLinkApi = async (emailId) => {
   let response = frameResponse();
 
@@ -169,7 +169,7 @@ export const resetEmailLinkApi = async (emailId) => {
   }
 };
 
-// Fetches current weather data for a location and optionally saves it to history
+// Fetches current weather data and optionally saves it
 export const getWeatherDataApi = async (token, location, save) => {
   const url = `${API_BASE_URL}/weathers/${location}/${save}`;
 
@@ -183,7 +183,7 @@ export const getWeatherDataApi = async (token, location, save) => {
   return apiResponse;
 };
 
-// Fetches saved weather history for the authenticated user
+// Fetches saved weather history
 export const getHistoryWeatherDataApi = async (token) => {
   const url = `${API_BASE_URL}/weathers`;
 
@@ -212,11 +212,11 @@ export const getFavouriteCitiesApi = async (token) => {
     return apiResponse.data;
   } catch (error) {
     console.error("Error fetching favourite cities:", error);
-    return null;
+    throw error;
   }
 };
 
-// Creates a new favourite city for the authenticated user
+// Creates a new favourite city
 export const createFavouriteCityApi = async (token, cityId) => {
   const url = `${API_BASE_URL}/favourites`;
 
@@ -231,11 +231,11 @@ export const createFavouriteCityApi = async (token, cityId) => {
     return apiResponse.data;
   } catch (error) {
     console.error("Error creating favourite city:", error);
-    return null;
+    throw error;
   }
 };
 
-// Deletes a favourite city for the authenticated user
+// Deletes a favourite city
 export const deleteFavouriteCityApi = async (token, favouriteId) => {
   const url = `${API_BASE_URL}/favourites/${favouriteId}`;
 
@@ -250,6 +250,26 @@ export const deleteFavouriteCityApi = async (token, favouriteId) => {
     return apiResponse.data;
   } catch (error) {
     console.error("Error deleting favourite city:", error);
-    return null;
+    throw error;
   }
 };
+
+// Normalizes favourite lists returned by the API
+export const extractFavouriteList = (payload) => {
+  if (Array.isArray(payload)) return payload;
+
+  for (const key of [
+    "data",
+    "content",
+    "favourites",
+    "favouriteCities",
+    "payLoad",
+  ]) {
+    if (Array.isArray(payload?.[key])) return payload[key];
+  }
+
+  throw new Error("Unexpected favourite cities response.");
+};
+
+// Retrieves the favourite record ID instead of the city ID
+export const getFavouriteId = (item) => item?.favouriteCityId ?? item?.favouriteId ?? item?.id;
