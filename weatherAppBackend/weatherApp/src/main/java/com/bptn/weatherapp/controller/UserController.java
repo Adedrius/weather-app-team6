@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bptn.weatherapp.jpa.User;
@@ -58,5 +59,13 @@ public class UserController {
         // The service intentionally handles unknown addresses without exposing account existence.
         this.logger.debug("Sending password reset email to {}", emailId);
         this.userService.sendResetPasswordEmail(emailId);
+    }
+
+    /** Resets the authenticated user's password using the supplied request parameter. */
+    @PostMapping("/reset")
+    public void passwordReset(@RequestParam String password) {
+        // Do not log the password; it is sensitive credential data.
+        this.logger.debug("Resetting password for the authenticated user");
+        this.userService.resetPassword(password);
     }
 }

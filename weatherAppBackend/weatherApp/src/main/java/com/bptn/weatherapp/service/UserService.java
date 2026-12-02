@@ -137,4 +137,15 @@ public class UserService {
             this.logger.debug("No user found for password reset email: {}", emailId);
         }
     }
+
+    /** Replaces the authenticated user's password with its encoded form. */
+    public void resetPassword(String password) {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = this.userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("User not found: " + username));
+
+        // Encode the new credential before persisting it.
+        user.setPassword(this.passwordEncoder.encode(password));
+        this.userRepository.save(user);
+    }
 }
