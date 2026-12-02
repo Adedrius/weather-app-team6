@@ -73,9 +73,15 @@ const HistoryWeatherData = ({ currentUser }) => {
   }
 
   return (
-    <div>
+    <div className="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
       {historyData.map((item, index) => (
-        <DisplayWeatherData key={item.id ?? index} weatherData={item} />
+        <DisplayWeatherData
+          key={item.weatherId ?? item.id ?? index}
+          apiResponse={item}
+          weatherData={item}
+          currentUser={currentUser}
+          token={currentUser?.token}
+        />
       ))}
     </div>
   );
