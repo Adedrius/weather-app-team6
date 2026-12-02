@@ -249,9 +249,15 @@ export default function Signup() {
           </div>
 
           <div className="mt-6">
-            <div className="flex items-center justify-center w-full p-2 space-x-3 border rounded-md dark:border-gray-400">
-              <p className="text-sm">Powered by</p>
-              <img alt="BPTN" className="w-20 h-10 object-contain" src={BPTN} />
+            <div className="flex items-center justify-center w-full px-3 py-2 space-x-3 border border-gray-200 rounded-md bg-gray-50">
+              <p className="text-sm text-gray-700">Powered by</p>
+              <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-slate-900">
+                <img
+                  className="h-5 w-auto object-contain"
+                  src={BPTN}
+                  alt="Obsidi"
+                />
+              </span>
             </div>
           </div>
         </div>

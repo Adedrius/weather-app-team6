@@ -16,7 +16,8 @@ import {
   extractFavouriteList,
 } from "../../util/ApiUtil";
 
-const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
+const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) => {
+  const weather = apiResponse ?? weatherData;
   const authToken = token || currentUser?.token;
 
   const [favouriteCities, setFavouriteCities] = useState([]);
@@ -228,7 +229,7 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
             </div>
 
             <div className="text-sm text-slate-600">
-              Last Updated: {apiResponse.updatedOn}
+              Last Updated: {weather.updatedOn}
             </div>
           </div>
         </div>
@@ -262,8 +263,8 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
       <div className="my-20">
         <div className="flex justify-center items-center">
           <div className="text-[144px] leading-none font-light text-slate-900">
-            {Number.isFinite(Number(apiResponse.temp))
-              ? parseInt(apiResponse.temp, 10)
+            {Number.isFinite(Number(weather.temp))
+              ? parseInt(weather.temp, 10)
               : "--"}
           </div>
 
@@ -273,9 +274,9 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
         </div>
 
         <div className="capitalize text-center text-slate-700">
-          {apiResponse.description}
+          {weather.description}
           <br />
-          Cloudiness {apiResponse.cloudsAll} %
+          Cloudiness {weather.cloudsAll} %
         </div>
       </div>
 
@@ -315,8 +316,8 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
             <div>
               Visibility{" "}
               <span className="ml-2">
-                {Number.isFinite(Number(apiResponse.visibility))
-                  ? `${apiResponse.visibility / 1000} km`
+                {Number.isFinite(Number(weather.visibility))
+                  ? `${weather.visibility / 1000} km`
                   : "--"}
               </span>
             </div>
@@ -331,8 +332,8 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
               Feels like
 
               <div className="flex items-center ml-2 text-3xl">
-                {Number.isFinite(Number(apiResponse.feelsLike))
-                  ? parseInt(apiResponse.feelsLike, 10)
+                {Number.isFinite(Number(weather.feelsLike))
+                  ? parseInt(weather.feelsLike, 10)
                   : "--"}
 
                 <WiCelsius />
@@ -381,8 +382,8 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
               Min Temp
 
               <div className="flex items-center ml-2 text-3xl">
-                {Number.isFinite(Number(apiResponse.tempMin))
-                  ? parseInt(apiResponse.tempMin, 10)
+                {Number.isFinite(Number(weather.tempMin))
+                  ? parseInt(weather.tempMin, 10)
                   : "--"}
 
                 <WiCelsius />
@@ -399,8 +400,8 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
               Max Temp
 
               <div className="flex items-center ml-2 text-3xl">
-                {Number.isFinite(Number(apiResponse.tempMax))
-                  ? parseInt(apiResponse.tempMax, 10)
+                {Number.isFinite(Number(weather.tempMax))
+                  ? parseInt(weather.tempMax, 10)
                   : "--"}
 
                 <WiCelsius />
@@ -477,7 +478,7 @@ const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
               Pressure
 
               <div className="flex ml-2 text-sm">
-                {apiResponse.pressure} hPa
+                {weather.pressure} hPa
               </div>
             </div>
           </div>

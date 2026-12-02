@@ -166,10 +166,16 @@ export default function Login() {
             </span>
           </div>
 
-          <div className="my-6 space-y-2">
-            <div className="flex items-center justify-center w-full p-2 space-x-4 border rounded-md focus:ring-2 focus:ring-offset-1 dark:border-gray-400 focus:ring-violet-400">
-              <p>Powered by</p>
-              <img className="w-20 h-10" src={BPTN} alt="BPTN" />
+          <div className="my-6">
+            <div className="flex items-center justify-center w-full px-3 py-2 space-x-3 border border-gray-200 rounded-md bg-gray-50">
+              <p className="text-sm text-gray-700">Powered by</p>
+              <span className="inline-flex items-center justify-center px-2.5 py-1 rounded bg-slate-900">
+                <img
+                  className="h-5 w-auto object-contain"
+                  src={BPTN}
+                  alt="Obsidi"
+                />
+              </span>
             </div>
           </div>
         </div>
