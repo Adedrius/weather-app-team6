@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import LoadingIndicator from "../components/LoadingIndicator";
 import WeatherData from "../components/CurrentWeatherData/WeatherData";
 import HistoryWeatherData from "../components/HistoryWeatherData/HistoryWeatherData";
+import FavouriteCities from "../components/FavouriteCities/FavouriteCities";
 import WelcomePage from "../components/WelcomePage/WelcomePage";
 import { AppContext } from "../Context/applicationContext";
 import Header from "../components/Header";
@@ -69,6 +70,14 @@ export default function App() {
           element={
             <Header>
               <WeatherData currentUser={currentUser} />
+            </Header>
+          }
+        />
+        <Route
+          path="/favouriteCities"
+          element={
+            <Header>
+              <FavouriteCities currentUser={currentUser} />
             </Header>
           }
         />

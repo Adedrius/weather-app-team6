@@ -185,3 +185,63 @@ export const getHistoryWeatherDataApi = async (token) => {
   const apiResponse = await axios.get(url, config);
   return apiResponse;
 };
+
+// Fetches all favourite cities for the authenticated user
+export const getFavouriteCitiesApi = async (token) => {
+  // TODO: Confirm exact endpoint path with your Week 9 backend (e.g., /favourites or /favourite-cities)
+  const url = `${API_BASE_URL}/favourites`;
+
+  const config = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+
+  try {
+    const apiResponse = await axios.get(url, config);
+    return apiResponse.data;
+  } catch (error) {
+    console.error("Error fetching favourite cities:", error);
+    return null;
+  }
+};
+
+// Creates a new favourite city for the authenticated user
+export const createFavouriteCityApi = async (token, cityId) => {
+  // TODO: Confirm exact endpoint path and request body/param shape with your Week 9 backend
+  const url = `${API_BASE_URL}/favourites`;
+
+  const config = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+
+  try {
+    const apiResponse = await axios.post(url, { cityId }, config);
+    return apiResponse.data;
+  } catch (error) {
+    console.error("Error creating favourite city:", error);
+    return null;
+  }
+};
+
+// Deletes a favourite city for the authenticated user
+export const deleteFavouriteCityApi = async (token, favouriteId) => {
+  // TODO: Confirm exact endpoint path and whether ID is favourite record ID or city ID
+  const url = `${API_BASE_URL}/favourites/${favouriteId}`;
+
+  const config = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+
+  try {
+    const apiResponse = await axios.delete(url, config);
+    return apiResponse.data;
+  } catch (error) {
+    console.error("Error deleting favourite city:", error);
+    return null;
+  }
+};

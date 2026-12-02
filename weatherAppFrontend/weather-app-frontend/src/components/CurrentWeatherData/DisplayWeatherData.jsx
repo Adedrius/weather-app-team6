@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BsEye, BsWater, BsThermometer, BsWind } from "react-icons/bs";
+import { FaStar, FaRegStar } from "react-icons/fa";
 import {
   WiCelsius,
   WiSunrise,
@@ -9,8 +10,116 @@ import {
   WiDegrees,
 } from "react-icons/wi";
 import { TbWorldLatitude, TbWorldLongitude } from "react-icons/tb";
+import {
+  getFavouriteCitiesApi,
+  createFavouriteCityApi,
+} from "../../util/ApiUtil";
 
-const DisplayWeatherData = ({ apiResponse }) => {
+const DisplayWeatherData = ({ apiResponse, token }) => {
+  const [favouriteCities, setFavouriteCities] = useState([]);
+  const [isFavourite, setIsFavourite] = useState(false);
+  const [savingFavourite, setSavingFavourite] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
+
+  const cityObj = apiResponse?.city;
+  const cityId = cityObj?.id ?? cityObj?.cityId;
+  const cityName = cityObj?.name ?? "";
+  const countryCode = cityObj?.country?.countryCode ?? "";
+  const latitude = cityObj?.latitude ?? "";
+  const longitude = cityObj?.longitude ?? "";
+
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? "" : prev));
+    }, 3000);
+  };
+
+  // Helper to check if current city matches any item in favourites list
+  const checkIfCityIsFavourite = (list, currentCityId, currentCityName) => {
+    if (!Array.isArray(list) || list.length === 0) return false;
+
+    return list.some((fav) => {
+      const favCityId = fav?.city?.id ?? fav?.cityId;
+      if (currentCityId != null && favCityId != null) {
+        return String(favCityId) === String(currentCityId);
+      }
+      const favName = (fav?.city?.name ?? fav?.cityName ?? fav?.name ?? "")
+        .trim()
+        .toLowerCase();
+      return (
+        Boolean(currentCityName) &&
+        favName === currentCityName.trim().toLowerCase()
+      );
+    });
+  };
+
+  // Fetch user's favourite cities when component mounts (or token changes)
+  useEffect(() => {
+    if (!token) return;
+
+    let isMounted = true;
+    const loadFavourites = async () => {
+      const data = await getFavouriteCitiesApi(token);
+      if (!isMounted) return;
+
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+        ? data.data
+        : [];
+      setFavouriteCities(list);
+    };
+
+    loadFavourites();
+    return () => {
+      isMounted = false;
+    };
+  }, [token]);
+
+  // Re-evaluate favourite status whenever favourites or displayed city changes
+  useEffect(() => {
+    setIsFavourite(
+      checkIfCityIsFavourite(favouriteCities, cityId, cityName)
+    );
+  }, [favouriteCities, cityId, cityName]);
+
+  const handleToggleFavourite = async () => {
+    if (!token) {
+      showToast("Please sign in to manage favourite cities.");
+      return;
+    }
+
+    if (isFavourite) {
+      showToast(`${cityName || "This city"} is already in your favourites.`);
+      return;
+    }
+
+    if (savingFavourite) return;
+
+    // TODO: Confirm whether backend expects cityId or another identifier when creating a favourite
+    if (cityId == null) {
+      showToast("City ID unavailable; verify backend payload when connected.");
+      return;
+    }
+
+    setSavingFavourite(true);
+    const created = await createFavouriteCityApi(token, cityId);
+    setSavingFavourite(false);
+
+    if (created) {
+      const newEntry = created?.data ?? created;
+      setFavouriteCities((prev) => [...prev, newEntry]);
+      setIsFavourite(true);
+      showToast(`${cityName || "City"} added to Favourite Cities!`);
+    } else {
+      // TODO: Refine this message once backend max-favourites / error response format is verified
+      showToast(
+        "Unable to add city. You may have reached the maximum favourite cities limit."
+      );
+    }
+  };
+
   if (!apiResponse) {
     return (
       <div className="p-6 text-center text-gray-600">
@@ -25,31 +134,59 @@ const DisplayWeatherData = ({ apiResponse }) => {
     ? `https://openweathermap.org/img/w/${iconCode}.png`
     : "";
 
-  const cityName = apiResponse.city?.name ?? "";
-  const countryCode = apiResponse.city?.country?.countryCode ?? "";
-  const latitude = apiResponse.city?.latitude ?? "";
-  const longitude = apiResponse.city?.longitude ?? "";
-
   return (
-    <div className="w-full max-w-2xl mx-auto p-6 rounded-3xl shadow-xl bg-white/40 backdrop-blur-md text-indigo-950">
+    <div className="w-full max-w-2xl mx-auto p-6 rounded-3xl shadow-xl bg-white/40 backdrop-blur-md text-indigo-950 relative">
+      {toastMessage && (
+        <div
+          role="status"
+          className="mb-4 px-4 py-2.5 rounded-xl bg-indigo-950 text-white text-sm text-center shadow"
+        >
+          {toastMessage}
+        </div>
+      )}
+
       {/* card top */}
-      <div className="flex items-center gap-x-5">
-        <div className="w-20 h-20 flex items-center justify-center shrink-0">
-          {iconUrl && (
-            <img
-              src={iconUrl}
-              alt={apiResponse.description || "Current weather condition"}
-              className="w-20 h-20 object-contain"
-            />
-          )}
-        </div>
-        <div>
-          <div className="text-2xl font-semibold">
-            {cityName}
-            {cityName && countryCode ? `, ${countryCode}` : countryCode}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-x-5">
+          <div className="w-20 h-20 flex items-center justify-center shrink-0">
+            {iconUrl && (
+              <img
+                src={iconUrl}
+                alt={apiResponse.description || "Current weather condition"}
+                className="w-20 h-20 object-contain"
+              />
+            )}
           </div>
-          <div>Last Updated: {apiResponse.updatedOn}</div>
+          <div>
+            <div className="text-2xl font-semibold">
+              {cityName}
+              {cityName && countryCode ? `, ${countryCode}` : countryCode}
+            </div>
+            <div>Last Updated: {apiResponse.updatedOn}</div>
+          </div>
         </div>
+
+        {/* Favourite star button */}
+        <button
+          type="button"
+          onClick={handleToggleFavourite}
+          disabled={savingFavourite}
+          aria-label={
+            isFavourite
+              ? `${cityName || "City"} is in favourites`
+              : `Add ${cityName || "city"} to favourites`
+          }
+          title={
+            isFavourite ? "Already in Favourites" : "Add to Favourites"
+          }
+          className="p-2.5 rounded-full bg-white/70 hover:bg-white transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+        >
+          {isFavourite ? (
+            <FaStar className="text-amber-400 text-xl" />
+          ) : (
+            <FaRegStar className="text-indigo-950 text-xl" />
+          )}
+        </button>
       </div>
 
       {/* card body */}
