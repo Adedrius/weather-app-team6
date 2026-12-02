@@ -1,82 +1,97 @@
 import React, { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import NoHistoryWeatherData from "./NoHistoryWeatherData";
+import LoadingIndicator from "../LoadingIndicator";
 import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
+import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import useTokenExpiration from "../../util/useTokenExpiration";
 import { getHistoryWeatherDataApi } from "../../util/ApiUtil";
-// Adjust the import path below to match where DisplayWeatherData lives in your project
-import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 
-const extractHistoryRecords = (payload) => {
-  if (!payload) return [];
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload.data)) return payload.data;
-  if (Array.isArray(payload.content)) return payload.content;
-  if (Array.isArray(payload.history)) return payload.history;
-  if (Array.isArray(payload.weathers)) return payload.weathers;
-  if (typeof payload === "object") return [payload];
-  return [];
-};
-
-/** Shows history content until the current user's JWT expires. */
 const HistoryWeatherData = ({ currentUser }) => {
-  const tokenExpired = useTokenExpiration(currentUser?.token);
+  const hookTokenExpired = useTokenExpiration(currentUser?.token);
 
-  const [historyData, setHistoryData] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
+  const [results, setResults] = useState([]);
+  const [tokenExpired, setTokenExpired] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  // Fetch the user's saved weather history
   useEffect(() => {
-    if (tokenExpired || !currentUser?.token) {
+    if (hookTokenExpired || !currentUser?.token) {
+      setLoading(false);
       return;
     }
 
-    const fetchHistory = async () => {
+    const getMyResults = async () => {
       setLoading(true);
-      setErrorMessage("");
 
       try {
-        const response = await getHistoryWeatherDataApi(currentUser.token);
-        const records = extractHistoryRecords(response?.data);
-        setHistoryData(records);
-      } catch (err) {
-        console.error("Failed to fetch weather history:", err);
-        setHistoryData([]);
-        setErrorMessage(
-          err?.response?.data?.message || "Unable to load weather history right now."
+        const apiResponse = await getHistoryWeatherDataApi(
+          currentUser.token
         );
+
+        const records = apiResponse.data;
+
+        if (apiResponse.status === 200 && Array.isArray(records)) {
+          setResults(records);
+          setData(records.length > 0);
+        } else {
+          setResults([]);
+          setData(false);
+        }
+      } catch (error) {
+        console.error("Failed to fetch weather history:", error);
+
+        if (error.response?.status === 401) {
+          setTokenExpired(true);
+        } else {
+          toast.error(
+            error.response?.data?.message ||
+              "Unable to load weather history."
+          );
+        }
+
+        setData(false);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchHistory();
-  }, [currentUser?.token, tokenExpired]);
+    getMyResults();
+  }, [currentUser?.token, hookTokenExpired]);
 
-  if (tokenExpired) {
+  // Display expired session page
+  if (hookTokenExpired || tokenExpired) {
     return <TokenExpirationPage />;
   }
 
+  // Display loading indicator
   if (loading) {
-    return <div>Loading weather history...</div>;
+    return <LoadingIndicator />;
   }
 
-  if (errorMessage) {
-    return <div>{errorMessage}</div>;
+  // Display empty history message
+  if (!data || results.length === 0) {
+    return <NoHistoryWeatherData />;
   }
 
-  if (!historyData || historyData.length === 0) {
-    return (
-      <div>
-        <NoHistoryWeatherData />
-      </div>
-    );
-  }
-
+  // Display saved weather records in a responsive layout
   return (
-    <div>
-      {historyData.map((item, index) => (
-        <DisplayWeatherData key={item.id ?? index} weatherData={item} />
-      ))}
+    <div className="w-full min-h-screen bg-gradientBg bg-no-repeat bg-cover bg-center p-4 lg:p-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {results.map((item, index) => (
+          <div
+            key={item.weatherId ?? item.id ?? index}
+            className="w-full min-w-0 bg-black/20 backdrop-blur-[80px] rounded-[32px] py-8 px-4 text-purple-900"
+          >
+            <DisplayWeatherData
+              apiResponse={item}
+              token={currentUser?.token}
+              currentUser={currentUser}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
