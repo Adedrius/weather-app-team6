@@ -171,3 +171,17 @@ export const getWeatherDataApi = async (token, location, save) => {
   const apiResponse = await axios.get(url, config);
   return apiResponse;
 };
+
+// Fetches saved weather history for the authenticated user
+export const getHistoryWeatherDataApi = async (token) => {
+  const url = `${API_BASE_URL}/weathers`;
+
+  const config = {
+    headers: {
+      Authorization: frameToken(token),
+    },
+  };
+
+  const apiResponse = await axios.get(url, config);
+  return apiResponse;
+};
