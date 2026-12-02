@@ -13,22 +13,44 @@ import ResetPassword from "../user/ResetPassword";
 import ResetEmailLink from "../user/ResetEmailLink";
 import VerifyEmail from "../user/VerifyEmail";
 
+const normalizeUserSession = (sessionData) => {
+  if (!sessionData || typeof sessionData !== "object") return null;
+
+  const resolvedToken =
+    sessionData.token ??
+    sessionData.accessToken ??
+    sessionData.jwt ??
+    sessionData.idToken ??
+    sessionData.user?.token ??
+    sessionData.user?.accessToken ??
+    sessionData.user?.jwt ??
+    null;
+
+  return {
+    ...sessionData,
+    token: resolvedToken,
+  };
+};
+
 export default function App() {
   const appContext = useContext(AppContext);
-  const userData = appContext.getSession(); // getting the data from cookies
+  const userData = appContext?.getSession?.();
+  const serializedSession = userData ? JSON.stringify(userData) : "";
 
   const [currentUser, setCurrentUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(null);
 
-  // Sync auth state whenever userData from cookies changes
+  // Sync auth state whenever serialized session data from cookies changes
   useEffect(() => {
-    if (userData) {
-      setCurrentUser(userData);
+    if (serializedSession) {
+      const parsed = JSON.parse(serializedSession);
+      setCurrentUser(normalizeUserSession(parsed));
       setIsAuthenticated(true);
     } else {
+      setCurrentUser(null);
       setIsAuthenticated(false);
     }
-  }, [userData]);
+  }, [serializedSession]);
 
   if (isAuthenticated === null) {
     return <LoadingIndicator />;

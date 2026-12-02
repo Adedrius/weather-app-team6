@@ -2,7 +2,12 @@ import axios from "axios";
 import { API_BASE_URL } from "../common/constants";
 
 export const frameToken = (token) => {
-  return `Bearer ${token}`;
+  if (!token) return "";
+  const cleanToken = String(token)
+    .replace(/^Bearer\s+/i, "")
+    .replace(/^["']|["']$/g, "")
+    .trim();
+  return cleanToken ? `Bearer ${cleanToken}` : "";
 };
 
 export const frameResponse = (
@@ -53,7 +58,6 @@ export const verifyEmailApi = async (token) => {
   let response = frameResponse();
 
   try {
-    // Confirm the exact verification path with your backend/team
     const url = `${API_BASE_URL}/user/verify`;
     const headers = {
       Authorization: frameToken(token),
@@ -86,9 +90,16 @@ export const loginApi = async (username, password) => {
     const apiResponse = await axios.post(url, { username, password });
 
     if (apiResponse.status === 200) {
+      const rawToken =
+        apiResponse.headers?.authorization ||
+        apiResponse.data?.token ||
+        apiResponse.data?.accessToken ||
+        apiResponse.data?.jwt ||
+        "";
+
       const payLoad = {
-        token: apiResponse.headers.authorization,
-        username: apiResponse.data.username,
+        token: String(rawToken).replace(/^Bearer\s+/i, "").trim(),
+        username: apiResponse.data?.username || username,
       };
       response = frameResponse(1, payLoad);
     }
@@ -188,7 +199,6 @@ export const getHistoryWeatherDataApi = async (token) => {
 
 // Fetches all favourite cities for the authenticated user
 export const getFavouriteCitiesApi = async (token) => {
-  // TODO: Confirm exact endpoint path with your Week 9 backend (e.g., /favourites or /favourite-cities)
   const url = `${API_BASE_URL}/favourites`;
 
   const config = {
@@ -208,7 +218,6 @@ export const getFavouriteCitiesApi = async (token) => {
 
 // Creates a new favourite city for the authenticated user
 export const createFavouriteCityApi = async (token, cityId) => {
-  // TODO: Confirm exact endpoint path and request body/param shape with your Week 9 backend
   const url = `${API_BASE_URL}/favourites`;
 
   const config = {
@@ -228,7 +237,6 @@ export const createFavouriteCityApi = async (token, cityId) => {
 
 // Deletes a favourite city for the authenticated user
 export const deleteFavouriteCityApi = async (token, favouriteId) => {
-  // TODO: Confirm exact endpoint path and whether ID is favourite record ID or city ID
   const url = `${API_BASE_URL}/favourites/${favouriteId}`;
 
   const config = {

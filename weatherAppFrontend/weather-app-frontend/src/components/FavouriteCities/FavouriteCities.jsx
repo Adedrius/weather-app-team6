@@ -1,30 +1,36 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { getFavouriteCitiesApi } from "../../util/ApiUtil";
 import useTokenExpiration from "../../util/useTokenExpiration";
 import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
 import NoFavouriteCityPresent from "./NoFavouriteCityPresent";
 import DisplayFavouriteCity from "./DisplayFavouriteCity";
 
+const extractFavouriteList = (payload) => {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.content)) return payload.content;
+  if (Array.isArray(payload.favourites)) return payload.favourites;
+  if (Array.isArray(payload.favouriteCities)) return payload.favouriteCities;
+  return [];
+};
+
 const FavouriteCities = ({ currentUser }) => {
-  const tokenExpired = useTokenExpiration(currentUser?.token);
+  const token = currentUser?.token;
+  const tokenExpired = useTokenExpiration(token);
 
   const [favouriteCities, setFavouriteCities] = useState([]);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [deletingId, setDeletingId] = useState(null);
 
-  const fetchFavouriteCities = async (authToken) => {
+  const fetchFavouriteCities = useCallback(async (authToken) => {
     setLoading(true);
     setErrorMessage("");
 
     try {
       const data = await getFavouriteCitiesApi(authToken);
-      const list = Array.isArray(data)
-        ? data
-        : Array.isArray(data?.data)
-        ? data.data
-        : [];
-      setFavouriteCities(list);
+      setFavouriteCities(extractFavouriteList(data));
     } catch (error) {
       console.error("Failed to load favourite cities:", error);
       setFavouriteCities([]);
@@ -32,15 +38,16 @@ const FavouriteCities = ({ currentUser }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    if (tokenExpired || !currentUser?.token) {
+    if (!token || tokenExpired) {
+      setFavouriteCities([]);
       return;
     }
 
-    fetchFavouriteCities(currentUser.token);
-  }, [currentUser?.token, tokenExpired]);
+    fetchFavouriteCities(token);
+  }, [token, tokenExpired, fetchFavouriteCities]);
 
   const handleDeleteStart = (id) => {
     setDeletingId(id);
@@ -56,7 +63,7 @@ const FavouriteCities = ({ currentUser }) => {
   };
 
   const handleDeleteError = (_id, message) => {
-    setErrorMessage(message);
+    setErrorMessage(message || "Unable to remove favourite city.");
     setDeletingId(null);
   };
 
@@ -97,7 +104,7 @@ const FavouriteCities = ({ currentUser }) => {
             <DisplayFavouriteCity
               key={itemId}
               city={city}
-              token={currentUser?.token}
+              token={token}
               loadOnDelete={deletingId !== itemId}
               onDeleteStart={handleDeleteStart}
               onDeleteSuccess={handleDeleteSuccess}

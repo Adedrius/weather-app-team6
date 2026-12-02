@@ -15,7 +15,9 @@ import {
   createFavouriteCityApi,
 } from "../../util/ApiUtil";
 
-const DisplayWeatherData = ({ apiResponse, token }) => {
+const DisplayWeatherData = ({ apiResponse, token, currentUser }) => {
+  const authToken = token || currentUser?.token;
+
   const [favouriteCities, setFavouriteCities] = useState([]);
   const [isFavourite, setIsFavourite] = useState(false);
   const [savingFavourite, setSavingFavourite] = useState(false);
@@ -54,13 +56,16 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
     });
   };
 
-  // Fetch user's favourite cities when component mounts (or token changes)
+  // Fetch user's favourite cities when component mounts (or authToken changes)
   useEffect(() => {
-    if (!token) return;
+    if (!authToken) {
+      setFavouriteCities([]);
+      return;
+    }
 
     let isMounted = true;
     const loadFavourites = async () => {
-      const data = await getFavouriteCitiesApi(token);
+      const data = await getFavouriteCitiesApi(authToken);
       if (!isMounted) return;
 
       const list = Array.isArray(data)
@@ -75,7 +80,7 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
     return () => {
       isMounted = false;
     };
-  }, [token]);
+  }, [authToken]);
 
   // Re-evaluate favourite status whenever favourites or displayed city changes
   useEffect(() => {
@@ -85,7 +90,7 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
   }, [favouriteCities, cityId, cityName]);
 
   const handleToggleFavourite = async () => {
-    if (!token) {
+    if (!authToken) {
       showToast("Please sign in to manage favourite cities.");
       return;
     }
@@ -97,14 +102,13 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
 
     if (savingFavourite) return;
 
-    // TODO: Confirm whether backend expects cityId or another identifier when creating a favourite
     if (cityId == null) {
       showToast("City ID unavailable; verify backend payload when connected.");
       return;
     }
 
     setSavingFavourite(true);
-    const created = await createFavouriteCityApi(token, cityId);
+    const created = await createFavouriteCityApi(authToken, cityId);
     setSavingFavourite(false);
 
     if (created) {
@@ -113,7 +117,6 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
       setIsFavourite(true);
       showToast(`${cityName || "City"} added to Favourite Cities!`);
     } else {
-      // TODO: Refine this message once backend max-favourites / error response format is verified
       showToast(
         "Unable to add city. You may have reached the maximum favourite cities limit."
       );
@@ -135,11 +138,11 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
     : "";
 
   return (
-    <div className="w-full max-w-2xl mx-auto p-6 rounded-3xl shadow-xl bg-white/40 backdrop-blur-md text-indigo-950 relative">
+    <div className="w-full max-w-2xl mx-auto p-6 rounded-3xl shadow-md bg-white border border-slate-200 text-slate-900 relative">
       {toastMessage && (
         <div
           role="status"
-          className="mb-4 px-4 py-2.5 rounded-xl bg-indigo-950 text-white text-sm text-center shadow"
+          className="mb-4 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm text-center shadow-sm"
         >
           {toastMessage}
         </div>
@@ -158,11 +161,13 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
             )}
           </div>
           <div>
-            <div className="text-2xl font-semibold">
+            <div className="text-2xl font-semibold text-slate-900">
               {cityName}
               {cityName && countryCode ? `, ${countryCode}` : countryCode}
             </div>
-            <div>Last Updated: {apiResponse.updatedOn}</div>
+            <div className="text-sm text-slate-600">
+              Last Updated: {apiResponse.updatedOn}
+            </div>
           </div>
         </div>
 
@@ -179,12 +184,12 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
           title={
             isFavourite ? "Already in Favourites" : "Add to Favourites"
           }
-          className="p-2.5 rounded-full bg-white/70 hover:bg-white transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+          className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
         >
           {isFavourite ? (
             <FaStar className="text-amber-400 text-xl" />
           ) : (
-            <FaRegStar className="text-indigo-950 text-xl" />
+            <FaRegStar className="text-slate-700 text-xl" />
           )}
         </button>
       </div>
@@ -192,16 +197,16 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
       {/* card body */}
       <div className="my-20">
         <div className="flex justify-center items-center">
-          <div className="text-[144px] leading-none font-light">
+          <div className="text-[144px] leading-none font-light text-slate-900">
             {Number.isFinite(Number(apiResponse.temp))
               ? parseInt(apiResponse.temp, 10)
               : "--"}
           </div>
-          <div className="text-6xl">
+          <div className="text-6xl text-slate-700">
             <WiCelsius />
           </div>
         </div>
-        <div className="capitalize text-center">
+        <div className="capitalize text-center text-slate-700">
           {apiResponse.description}
           <br />
           Cloudiness {apiResponse.cloudsAll} %
@@ -209,7 +214,7 @@ const DisplayWeatherData = ({ apiResponse, token }) => {
       </div>
 
       {/* card bottom */}
-      <div className="max-w-[378px] mx-auto flex flex-col gap-y-6">
+      <div className="max-w-[378px] mx-auto flex flex-col gap-y-6 text-slate-800">
         <div className="flex justify-between">
           <div className="flex items-center gap-x-2">
             <div className="text-[20px]">
