@@ -37,3 +37,8 @@ h2.server:
     -tcpAllowOthers,
     -tcpPort,
     9091
+
+# Favourite Cities Configuration
+favourite:
+  cities:
+    max: 8
