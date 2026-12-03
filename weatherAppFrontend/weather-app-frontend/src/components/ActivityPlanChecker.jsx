@@ -1,49 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { getActivityAdvice } from "../services/activityAdvisorService";
 
-// Group outdoor activities by season to organize the selection interface.
-// Users can select any activity regardless of the current season.
-const ACTIVITY_GROUPS = [
-  {
-    season: "Year-Round",
-    activities: ["Running", "Walking", "Hiking", "Cycling"],
-  },
-  {
-    season: "Spring & Summer",
-    activities: [
-      "Soccer",
-      "Golf",
-      "Tennis",
-      "Basketball",
-      "Swimming",
-      "Kayaking",
-    ],
-  },
-  {
-    season: "Fall",
-    activities: ["Trail Running", "Mountain Biking", "Camping"],
-  },
-  {
-    season: "Winter",
-    activities: [
-      "Ice Skating",
-      "Skiing",
-      "Snowboarding",
-      "Snowshoeing",
-      "Cross-Country Skiing",
-      "Ice Hockey",
-    ],
-  },
-];
-
-// Define the available activity durations in minutes.
-const DURATIONS = [15, 30, 60, 90, 120];
-
-// Define the available physical intensity levels.
-const INTENSITIES = ["Low", "Moderate", "High"];
+// Import the AI service and shared activity configuration.
+// Sharing these constants keeps the UI and validation rules consistent.
+import {
+  getActivityAdvice,
+  ACTIVITY_GROUPS,
+  DURATIONS,
+  INTENSITIES,
+} from "../services/activityAdvisorService";
 
 // Receives weather data and its source from WeatherAiAssistant.
-// The source identifies whether the weather is live or historical.
 export default function ActivityPlanChecker({
   weather,
   source = "live",
@@ -53,20 +19,26 @@ export default function ActivityPlanChecker({
   const [duration, setDuration] = useState(30);
   const [intensity, setIntensity] = useState("Moderate");
 
-  // Store the AI-generated activity analysis.
+  // Store the validated AI-generated activity analysis.
   const [advice, setAdvice] = useState(null);
 
-  // Track whether an OpenAI API request is in progress.
+  // Track whether an API request is currently in progress.
   const [loading, setLoading] = useState(false);
 
-  // Store error messages when an API request fails.
+  // Store user-friendly error messages.
   const [error, setError] = useState("");
 
-  // Store the active AbortController without triggering a re-render.
-  // This allows ongoing API requests to be cancelled.
+  // Store the active request controller without triggering a re-render.
   const requestRef = useRef(null);
 
-  // Reset previous results whenever weather data or user preferences change.
+  // Determine whether usable weather data is available.
+  const hasWeather =
+    weather &&
+    typeof weather === "object" &&
+    !Array.isArray(weather) &&
+    Object.keys(weather).length > 0;
+
+  // Reset previous results whenever weather or activity preferences change.
   // This prevents outdated recommendations from remaining visible.
   useEffect(() => {
     setAdvice(null);
@@ -81,23 +53,31 @@ export default function ActivityPlanChecker({
     };
   }, [weather, source, activity, duration, intensity]);
 
-  // Handle the user's request for an AI-generated activity assessment.
+  /**
+   * Requests an AI-generated activity assessment.
+   * Also used by the retry button when a previous request fails.
+   */
   const handleAnalyze = async () => {
-    // Prevent requests without weather data or duplicate requests.
-    if (!weather || loading) return;
+    // Prevent duplicate requests using both state and the request reference.
+    if (loading || requestRef.current) return;
 
-    // Create a controller to support cancellation of this request.
+    // Ensure weather data exists before requesting analysis.
+    if (!hasWeather) {
+      setError("Weather data is unavailable.");
+      return;
+    }
+
+    // Create a controller for cancelling the current request.
     const controller = new AbortController();
     requestRef.current = controller;
 
-    // Activate the loading state and clear previous results.
+    // Activate loading and remove previous results and errors.
     setLoading(true);
     setError("");
     setAdvice(null);
 
     try {
       // Pass weather data and user preferences to the AI service.
-      // Await the structured response returned by OpenAI.
       const result = await getActivityAdvice({
         weather,
         source,
@@ -107,23 +87,59 @@ export default function ActivityPlanChecker({
         signal: controller.signal,
       });
 
-      // Only display the result if the request was not cancelled.
-      if (!controller.signal.aborted) {
+      // Display results only if this is still the active request.
+      if (
+        !controller.signal.aborted &&
+        requestRef.current === controller
+      ) {
         setAdvice(result);
       }
+
     } catch (err) {
-      // Display an error only if the request failed without cancellation.
-      if (!controller.signal.aborted) {
-        setError(err.message || "Unable to analyze activity.");
+      // Ignore intentionally cancelled or outdated requests.
+      if (
+        controller.signal.aborted ||
+        err.name === "AbortError" ||
+        requestRef.current !== controller
+      ) {
+        return;
       }
+
+      // Display timeout, validation, network or API errors.
+      setError(
+        err.message || "Unable to analyze activity. Please try again."
+      );
+
     } finally {
-      // Clear the loading state only for the currently active request.
-      // This prevents older requests from interfering with newer ones.
+      // Clear loading only for the currently active request.
+      // Older requests must not interfere with newer requests.
       if (requestRef.current === controller) {
         setLoading(false);
         requestRef.current = null;
       }
     }
+  };
+
+  // Allow users to manually cancel an ongoing analysis.
+  const handleCancel = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+
+    setLoading(false);
+    setError("");
+  };
+
+  // Restore the default activity preferences and clear existing results.
+  const handleReset = () => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+
+    setActivity("Running");
+    setDuration(30);
+    setIntensity("Moderate");
+    setAdvice(null);
+    setError("");
+    setLoading(false);
   };
 
   // Return a text color based on the activity suitability score.
@@ -141,10 +157,9 @@ export default function ActivityPlanChecker({
     return "bg-red-500";
   };
 
-  // Reusable function for rendering AI-generated recommendation lists.
-  // Used for potential risks, precautions and activity adjustments.
+  // Reusable function for displaying AI-generated recommendation lists.
   const renderList = (title, items) => {
-    // Do not render an empty recommendation section.
+    // Do not display empty recommendation sections.
     if (!items?.length) return null;
 
     return (
@@ -167,23 +182,53 @@ export default function ActivityPlanChecker({
     // Main container styled to match the shared AI Weather Assistant.
     <div className="space-y-4 rounded-xl border border-purple-200 bg-purple-50 p-4">
 
-      {/* Feature title and description */}
-      <div>
-        <h3 className="font-semibold text-purple-800">
-          Weather Activity & Plan Checker
-        </h3>
+      {/* Feature heading and reset button */}
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="font-semibold text-purple-800">
+            Weather Activity & Plan Checker
+          </h3>
 
-        <p className="mt-1 text-sm text-gray-600">
-          Analyze how weather conditions may affect your
-          outdoor activity throughout the year.
-        </p>
+          <p className="mt-1 text-sm text-gray-600">
+            Analyze how weather conditions may affect your
+            outdoor activity throughout the year.
+          </p>
+        </div>
+
+        {/* Restore the default activity preferences. */}
+        <button
+          type="button"
+          onClick={handleReset}
+          className="rounded-lg border border-purple-200 bg-white px-3 py-1.5 text-xs font-medium text-purple-700 hover:bg-purple-100"
+        >
+          Reset
+        </button>
       </div>
+
+      {/* Warn users when weather data is unavailable. */}
+      {!hasWeather && (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700"
+        >
+          Weather data is unavailable. Search for a city
+          before requesting activity recommendations.
+        </div>
+      )}
+
+      {/* Identify historical weather assessments. */}
+      {source === "history" && (
+        <div className="rounded-lg border border-purple-200 bg-white p-3 text-xs text-purple-700">
+          This analysis uses a saved weather snapshot,
+          not current weather conditions.
+        </div>
+      )}
 
       {/* Seasonal activity selection section */}
       <div>
-        <label className="mb-3 block text-sm font-medium text-gray-700">
+        <h4 className="mb-3 block text-sm font-medium text-gray-700">
           Select Activity
-        </label>
+        </h4>
 
         <div className="space-y-4">
 
@@ -232,7 +277,7 @@ export default function ActivityPlanChecker({
             onChange={(e) => setDuration(Number(e.target.value))}
             className="mt-1 w-full rounded-lg border border-purple-200 bg-white p-2"
           >
-            {/* Generate duration options from the predefined array. */}
+            {/* Generate options using the shared duration constants. */}
             {DURATIONS.map((item) => (
               <option key={item} value={item}>
                 {item} minutes
@@ -250,7 +295,7 @@ export default function ActivityPlanChecker({
             onChange={(e) => setIntensity(e.target.value)}
             className="mt-1 w-full rounded-lg border border-purple-200 bg-white p-2"
           >
-            {/* Generate intensity options from the predefined array. */}
+            {/* Generate options using the shared intensity constants. */}
             {INTENSITIES.map((item) => (
               <option key={item} value={item}>
                 {item}
@@ -260,33 +305,84 @@ export default function ActivityPlanChecker({
         </label>
       </div>
 
-      {/* Submit the user's activity preferences for AI analysis. */}
-      {/* Disable the button while loading or when weather is unavailable. */}
+      {/* Submit activity preferences for AI analysis. */}
       <button
         type="button"
         onClick={handleAnalyze}
-        disabled={loading || !weather}
-        className="w-full rounded-lg bg-purple-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={loading || !hasWeather}
+        aria-busy={loading}
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-purple-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-purple-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {/* Dynamically update the button text during an API request. */}
+        {/* Display an animated loading indicator during API requests. */}
+        {loading && (
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+          />
+        )}
+
+        {/* Dynamically update the button text. */}
         {loading
           ? "Analyzing weather conditions..."
           : "Check Activity Suitability"}
       </button>
 
-      {/* Conditionally display an error message when a request fails. */}
-      {error && (
+      {/* Display request progress and a manual cancellation option. */}
+      {loading && (
         <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-lg border border-purple-200 bg-white p-3"
         >
-          {error}
+          <p className="text-xs text-gray-600">
+            Generating your personalized activity assessment.
+          </p>
+
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="rounded-md border border-purple-200 px-3 py-1 text-xs font-medium text-purple-700 hover:bg-purple-100"
+          >
+            Cancel
+          </button>
         </div>
       )}
 
-      {/* Display the analysis dashboard only when AI results exist. */}
+      {/* Display user-friendly errors and provide a retry option. */}
+      {error && (
+        <div
+          role="alert"
+          className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
+        >
+          <p>{error}</p>
+
+          <button
+            type="button"
+            onClick={handleAnalyze}
+            disabled={loading || !hasWeather}
+            className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50"
+          >
+            Try Again
+          </button>
+        </div>
+      )}
+
+      {/* Display the analysis dashboard only when valid results exist. */}
       {advice && (
         <div className="space-y-3" aria-live="polite">
+
+          {/* Display the preferences used to generate the analysis. */}
+          <div className="flex flex-wrap gap-2">
+            {[activity, `${duration} minutes`, `${intensity} intensity`].map(
+              (item) => (
+                <span
+                  key={item}
+                  className="rounded-full bg-purple-100 px-3 py-1 text-xs font-medium text-purple-700"
+                >
+                  {item}
+                </span>
+              )
+            )}
+          </div>
 
           {/* Activity suitability score and weather assessment */}
           <div className="rounded-lg border border-purple-100 bg-white p-4">
@@ -312,7 +408,14 @@ export default function ActivityPlanChecker({
             </div>
 
             {/* Visual representation of the suitability score. */}
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200">
+            <div
+              role="progressbar"
+              aria-label="Activity suitability score"
+              aria-valuemin={0}
+              aria-valuemax={10}
+              aria-valuenow={advice.suitabilityScore}
+              className="mt-3 h-2 overflow-hidden rounded-full bg-gray-200"
+            >
               <div
                 className={`h-full rounded-full ${getProgressColor(
                   advice.suitabilityScore
@@ -324,13 +427,13 @@ export default function ActivityPlanChecker({
               />
             </div>
 
-            {/* Display the AI's explanation of the suitability score. */}
+            {/* Explain the suitability score. */}
             <p className="mt-3 text-sm text-gray-600">
               {advice.assessment}
             </p>
           </div>
 
-          {/* Explain how weather conditions may affect performance. */}
+          {/* Explain how weather may affect physical performance. */}
           <div className="rounded-lg border border-purple-100 bg-white p-3">
             <h4 className="mb-1 text-sm font-semibold text-purple-800">
               Performance Impact
@@ -347,10 +450,10 @@ export default function ActivityPlanChecker({
           {/* Display recommendations for reducing identified risks. */}
           {renderList("Recommended Precautions", advice.precautions)}
 
-          {/* Display suggested changes to duration, intensity or location. */}
+          {/* Display suggested changes to the activity plan. */}
           {renderList("Activity Adjustments", advice.adjustments)}
 
-          {/* Display an alternative activity when one is recommended. */}
+          {/* Display an alternative activity when recommended. */}
           {advice.alternative && (
             <div className="rounded-lg border border-purple-100 bg-white p-3">
               <h4 className="mb-1 text-sm font-semibold text-purple-800">
@@ -363,7 +466,7 @@ export default function ActivityPlanChecker({
             </div>
           )}
 
-          {/* Inform users about the limitations of AI-generated guidance. */}
+          {/* Explain the limitations of AI-generated recommendations. */}
           <p className="text-xs italic text-gray-500">
             AI-generated guidance is advisory and does not
             guarantee safety. Check official weather alerts
