@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import OutfitGearAdvisor from "./OutfitGearAdvisor";
+import ActivityPlanChecker from "./ActivityPlanChecker";
 
 const TABS = [
   { id: "outfit", label: "Outfit & Gear Planner" },
@@ -30,6 +31,7 @@ const WeatherAiAssistant = ({ weather, source = "live" }) => {
         >
           {TABS.map((tab) => {
             const isActive = activeTab === tab.id;
+
             return (
               <button
                 key={tab.id}
@@ -55,19 +57,9 @@ const WeatherAiAssistant = ({ weather, source = "live" }) => {
           <OutfitGearAdvisor weather={weather} source={source} />
         )}
 
+        {/* Integrate the AI Activity Checker */}
         {activeTab === "activity" && (
-          <div className="rounded-xl bg-white border border-dashed border-purple-300 p-4 text-center space-y-1.5">
-            <p className="text-sm font-semibold text-purple-900">
-              Weather Activity &amp; Plan Checker
-            </p>
-            <p className="text-xs text-slate-600 max-w-md mx-auto">
-              Ready for integration: render{" "}
-              <code className="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800 font-mono">
-                {"<ActivityPlanChecker weather={weather} source={source} />"}
-              </code>{" "}
-              here to evaluate outdoor plans against these weather metrics.
-            </p>
-          </div>
+          <ActivityPlanChecker weather={weather} source={source} />
         )}
       </div>
     </div>
