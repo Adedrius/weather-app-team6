@@ -1,4 +1,4 @@
-const OPENAI_CHAT_COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions";
+const OPENAI_CHAT_COMPLETIONS_URL = "/api/activity-advisor";
 const DEFAULT_MODEL = "gpt-4o-mini";
 
 /**
@@ -11,23 +11,25 @@ export function buildWeatherSummary(weather = {}, source = "live") {
   const locationLabel = countryCode ? `${cityName}, ${countryCode}` : cityName;
 
   const visibilityKm = Number.isFinite(Number(weather?.visibility))
-    ? `${(Number(weather.visibility) / 1000).toFixed(1)} km`
-    : "N/A";
+      ? `${(Number(weather.visibility) / 1000).toFixed(1)} km`
+      : "N/A";
 
   return {
     source,
     location: locationLabel,
     updatedOn: weather?.updatedOn ?? "N/A",
-    tempC: Number.isFinite(Number(weather?.temp)) ? Math.round(Number(weather.temp)) : null,
+    tempC: Number.isFinite(Number(weather?.temp))
+        ? Math.round(Number(weather.temp))
+        : null,
     feelsLikeC: Number.isFinite(Number(weather?.feelsLike))
-      ? Math.round(Number(weather.feelsLike))
-      : null,
+        ? Math.round(Number(weather.feelsLike))
+        : null,
     tempMinC: Number.isFinite(Number(weather?.tempMin))
-      ? Math.round(Number(weather.tempMin))
-      : null,
+        ? Math.round(Number(weather.tempMin))
+        : null,
     tempMaxC: Number.isFinite(Number(weather?.tempMax))
-      ? Math.round(Number(weather.tempMax))
-      : null,
+        ? Math.round(Number(weather.tempMax))
+        : null,
     condition: weather?.description ?? "N/A",
     cloudinessPct: weather?.cloudsAll ?? "N/A",
     humidityPct: weather?.humidity ?? "N/A",
@@ -39,24 +41,16 @@ export function buildWeatherSummary(weather = {}, source = "live") {
 }
 
 /**
- * Calls OpenAI directly from the frontend to generate outfit and daily gear advice.
- * Supports both quick preset vibes and custom user notes/questions.
+ * Generates outfit and daily gear advice through the Vite development proxy.
+ * Supports both preset vibes and custom user questions.
  */
 export async function getOutfitAndGearAdvice({
-  weather,
-  source = "live",
-  vibe = "Everyday / Commute",
-  customNote = "",
-  signal,
-}) {
-  const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
-
-  if (!apiKey || !apiKey.trim()) {
-    throw new Error(
-      "Missing VITE_OPENAI_API_KEY in .env. Restart your Vite dev server after adding it."
-    );
-  }
-
+                                               weather,
+                                               source = "live",
+                                               vibe = "Everyday / Commute",
+                                               customNote = "",
+                                               signal,
+                                             }) {
   const summary = buildWeatherSummary(weather, source);
   const trimmedNote = customNote.trim();
 
@@ -75,11 +69,11 @@ export async function getOutfitAndGearAdvice({
     weather: summary,
   });
 
+  // The Vite proxy attaches the API key on the server.
   const response = await fetch(OPENAI_CHAT_COMPLETIONS_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey.trim()}`,
     },
     body: JSON.stringify({
       model: DEFAULT_MODEL,
@@ -101,7 +95,7 @@ export async function getOutfitAndGearAdvice({
         errorDetail = errJson.error.message;
       }
     } catch {
-      // Ignore JSON parse failure on non-OK response
+      // Keep the HTTP status message if the response body is not JSON.
     }
     throw new Error(errorDetail);
   }
