@@ -6,6 +6,7 @@ import TokenExpirationPage from "../TokenExpirationPage/TokenExpirationPage";
 import DisplayWeatherData from "../CurrentWeatherData/DisplayWeatherData";
 import useTokenExpiration from "../../util/useTokenExpiration";
 import { getHistoryWeatherDataApi } from "../../util/ApiUtil";
+import { requestWeatherHistorySummary } from "../../util/weatherHistorySummary";
 
 const HistoryWeatherData = ({ currentUser }) => {
   const hookTokenExpired = useTokenExpiration(currentUser?.token);
@@ -14,6 +15,23 @@ const HistoryWeatherData = ({ currentUser }) => {
   const [tokenExpired, setTokenExpired] = useState(false);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const [summary, setSummary] = useState("");
+  const [isSummarizing, setIsSummarizing] = useState(false);
+
+  const handleSummarizeHistory = async () => {
+    setIsSummarizing(true);
+    setSummary("");
+
+    try {
+      // Summarize the same saved readings shown in the grid.
+      setSummary(await requestWeatherHistorySummary(results));
+    } catch {
+      toast.error("Could not summarize weather history. Please try again.");
+    } finally {
+      setIsSummarizing(false);
+    }
+  };
 
   // Fetch the user's saved weather history
   useEffect(() => {
@@ -78,6 +96,27 @@ const HistoryWeatherData = ({ currentUser }) => {
   // Display saved weather records in a responsive layout
   return (
     <div className="w-full min-h-screen bg-gradientBg bg-no-repeat bg-cover bg-center p-4 lg:p-8">
+
+      <section className="mb-6">
+        <button
+            type="button"
+            onClick={handleSummarizeHistory}
+            disabled={isSummarizing}
+            className="rounded-lg bg-purple-800 px-4 py-2 font-semibold text-white hover:bg-purple-900 disabled:opacity-60"
+        >
+          {isSummarizing ? "Summarizing…" : "Summarize History"}
+        </button>
+
+        <div aria-live="polite">
+          {summary && (
+              <div className="mt-4 rounded-2xl bg-white/90 p-4 text-purple-900">
+                <h2 className="mb-2 font-semibold">Weather History Summary</h2>
+                <p className="whitespace-pre-wrap">{summary}</p>
+              </div>
+          )}
+        </div>
+      </section>
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {results.map((item, index) => (
           <div
