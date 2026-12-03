@@ -58,7 +58,7 @@ export const verifyEmailApi = async (token) => {
   let response = frameResponse();
 
   try {
-    const url = `${API_BASE_URL}/user/verify`;
+    const url = `${API_BASE_URL}/user/verify/email`;
     const headers = {
       Authorization: frameToken(token),
     };
@@ -218,7 +218,7 @@ export const getFavouriteCitiesApi = async (token) => {
 
 // Creates a new favourite city
 export const createFavouriteCityApi = async (token, cityId) => {
-  const url = `${API_BASE_URL}/favourites`;
+  const url = `${API_BASE_URL}/favourites/${cityId}`;
 
   const config = {
     headers: {
@@ -227,7 +227,7 @@ export const createFavouriteCityApi = async (token, cityId) => {
   };
 
   try {
-    const apiResponse = await axios.post(url, { cityId }, config);
+    const apiResponse = await axios.post(url, null, config);
     return apiResponse.data;
   } catch (error) {
     console.error("Error creating favourite city:", error);

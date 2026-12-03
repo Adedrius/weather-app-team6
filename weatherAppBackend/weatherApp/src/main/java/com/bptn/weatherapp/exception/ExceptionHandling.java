@@ -37,6 +37,12 @@ import com.bptn.weatherapp.exception.domain.EmailNotVerifiedException;
 import com.bptn.weatherapp.exception.domain.UserNotFoundException;
 import com.bptn.weatherapp.exception.domain.UsernameExistException;
 
+// Favourite city exceptions
+import com.bptn.weatherapp.exception.domain.FavouriteCityExistsException;
+import com.bptn.weatherapp.exception.domain.FavouriteCityMaxReachedException;
+import com.bptn.weatherapp.exception.domain.FavouriteCityNotFoundException;
+import com.bptn.weatherapp.exception.domain.FavouriteCityNotUserException;
+
 import jakarta.persistence.NoResultException;
 
 // Centralizes exception handling and returns standardized HTTP error responses.
@@ -61,9 +67,12 @@ public class ExceptionHandling implements ErrorController {
     private static final String ERROR_PATH = "/error";
 
     // Creates a standardized HTTP error response.
-    private ResponseEntity<HttpResponse> createHttpResponse(HttpStatus httpStatus, String message) {
-        return new ResponseEntity<>(new HttpResponse(httpStatus.value(), httpStatus,
-                httpStatus.getReasonPhrase().toUpperCase(), message), httpStatus);
+    private ResponseEntity<HttpResponse> createHttpResponse(
+            HttpStatus httpStatus, String message) {
+        return new ResponseEntity<>(new HttpResponse(
+                httpStatus.value(), httpStatus,
+                httpStatus.getReasonPhrase().toUpperCase(),
+                message), httpStatus);
     }
 
     // Masks the API key to prevent exposure in error responses.
@@ -109,69 +118,113 @@ public class ExceptionHandling implements ErrorController {
 
     // Handles expired JWT tokens.
     @ExceptionHandler(TokenExpiredException.class)
-    public ResponseEntity<HttpResponse> tokenExpiredException(TokenExpiredException ex) {
+    public ResponseEntity<HttpResponse> tokenExpiredException(
+            TokenExpiredException ex) {
         return this.createHttpResponse(UNAUTHORIZED, TOKEN_EXPIRED_ERROR);
     }
 
     // Handles duplicate email addresses.
     @ExceptionHandler(EmailExistException.class)
-    public ResponseEntity<HttpResponse> emailExistException(EmailExistException ex) {
+    public ResponseEntity<HttpResponse> emailExistException(
+            EmailExistException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
     }
 
     // Handles duplicate usernames.
     @ExceptionHandler(UsernameExistException.class)
-    public ResponseEntity<HttpResponse> usernameExistException(UsernameExistException ex) {
+    public ResponseEntity<HttpResponse> usernameExistException(
+            UsernameExistException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
     }
 
     // Handles email addresses that do not exist.
     @ExceptionHandler(EmailNotFoundException.class)
-    public ResponseEntity<HttpResponse> emailNotFoundException(EmailNotFoundException ex) {
+    public ResponseEntity<HttpResponse> emailNotFoundException(
+            EmailNotFoundException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
     }
 
     // Handles unverified email addresses.
     @ExceptionHandler(EmailNotVerifiedException.class)
-    public ResponseEntity<HttpResponse> emailNotVerifiedException(EmailNotVerifiedException ex) {
+    public ResponseEntity<HttpResponse> emailNotVerifiedException(
+            EmailNotVerifiedException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
     }
 
     // Handles users that cannot be found.
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<HttpResponse> userNotFoundException(UserNotFoundException ex) {
+    public ResponseEntity<HttpResponse> userNotFoundException(
+            UserNotFoundException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
     }
 
     // Handles cities that cannot be found.
     @ExceptionHandler(CityNotFoundException.class)
-    public ResponseEntity<HttpResponse> cityNotFoundException(CityNotFoundException ex) {
+    public ResponseEntity<HttpResponse> cityNotFoundException(
+            CityNotFoundException ex) {
         return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
+    }
+
+    // Handles duplicate favourite cities.
+    @ExceptionHandler(FavouriteCityExistsException.class)
+    public ResponseEntity<HttpResponse> favouriteCityExistsException(
+            FavouriteCityExistsException ex) {
+        return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
+    }
+
+    // Handles users who have reached the favourite city limit.
+    @ExceptionHandler(FavouriteCityMaxReachedException.class)
+    public ResponseEntity<HttpResponse> favouriteCityMaxReachedException(
+            FavouriteCityMaxReachedException ex) {
+        return this.createHttpResponse(BAD_REQUEST, ex.getMessage());
+    }
+
+    // Handles favourite cities that cannot be found.
+    @ExceptionHandler(FavouriteCityNotFoundException.class)
+    public ResponseEntity<HttpResponse> favouriteCityNotFoundException(
+            FavouriteCityNotFoundException ex) {
+        return this.createHttpResponse(NOT_FOUND, ex.getMessage());
+    }
+
+    // Handles unauthorized deletion of another user's favourite city.
+    @ExceptionHandler(FavouriteCityNotUserException.class)
+    public ResponseEntity<HttpResponse> favouriteCityNotUserException(
+            FavouriteCityNotUserException ex) {
+        return this.createHttpResponse(FORBIDDEN, ex.getMessage());
     }
 
     // Handles external API errors while masking the API key.
     @ExceptionHandler(WebClientResponseException.class)
-    public ResponseEntity<HttpResponse> webClientResponseException(WebClientResponseException ex) {
-        return this.createHttpResponse(BAD_REQUEST, this.maskApiId(ex.getMessage()));
+    public ResponseEntity<HttpResponse> webClientResponseException(
+            WebClientResponseException ex) {
+        return this.createHttpResponse(
+                BAD_REQUEST, this.maskApiId(ex.getMessage()));
     }
 
     // Handles unsupported HTTP request methods.
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<HttpResponse> methodNotSupportedException(HttpRequestMethodNotSupportedException ex) {
-        HttpMethod supportedMethod = Objects.requireNonNull(ex.getSupportedHttpMethods()).iterator().next();
-        return this.createHttpResponse(METHOD_NOT_ALLOWED, String.format(METHOD_IS_NOT_ALLOWED, supportedMethod));
+    public ResponseEntity<HttpResponse> methodNotSupportedException(
+            HttpRequestMethodNotSupportedException ex) {
+        HttpMethod supportedMethod = Objects.requireNonNull(
+                ex.getSupportedHttpMethods()).iterator().next();
+
+        return this.createHttpResponse(METHOD_NOT_ALLOWED,
+                String.format(METHOD_IS_NOT_ALLOWED, supportedMethod));
     }
 
     // Logs unexpected exceptions and returns a generic error response.
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<HttpResponse> internalServerErrorException(Exception exception) {
+    public ResponseEntity<HttpResponse> internalServerErrorException(
+            Exception exception) {
         logger.error(exception.getMessage(), exception);
-        return this.createHttpResponse(INTERNAL_SERVER_ERROR, INTERNAL_SERVER_ERROR_MSG);
+        return this.createHttpResponse(
+                INTERNAL_SERVER_ERROR, INTERNAL_SERVER_ERROR_MSG);
     }
 
     // Handles database queries that return no results.
     @ExceptionHandler(NoResultException.class)
-    public ResponseEntity<HttpResponse> notFoundException(NoResultException exception) {
+    public ResponseEntity<HttpResponse> notFoundException(
+            NoResultException exception) {
         logger.error(exception.getMessage());
         return this.createHttpResponse(NOT_FOUND, exception.getMessage());
     }
