@@ -10,7 +10,7 @@ export function buildWeatherHistoryPayload(readings) {
     };
 }
 
-export async function requestWeatherHistorySummary(readings) {
+export async function requestWeatherHistorySummary(readings, signal) {
     if (readings.length === 0) {
         throw new Error('Save a weather reading before requesting a summary.');
     }
