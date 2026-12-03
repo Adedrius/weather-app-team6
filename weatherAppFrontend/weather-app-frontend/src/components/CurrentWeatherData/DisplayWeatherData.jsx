@@ -15,8 +15,15 @@ import {
   createFavouriteCityApi,
   extractFavouriteList,
 } from "../../util/ApiUtil";
+import WeatherAiAssistant from "../WeatherAiAssistant";
 
-const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) => {
+const DisplayWeatherData = ({
+  apiResponse,
+  weatherData,
+  token,
+  currentUser,
+  source = "live",
+}) => {
   const weather = apiResponse ?? weatherData;
   const authToken = token || currentUser?.token;
 
@@ -26,8 +33,8 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
   const [toastMessage, setToastMessage] = useState("");
 
   // Extract city information from the weather response
-  const cityObj = apiResponse?.city;
-  const cityId = cityObj?.cityId ?? cityObj?.id ?? apiResponse?.cityId;
+  const cityObj = weather?.city;
+  const cityId = cityObj?.cityId ?? cityObj?.id ?? weather?.cityId;
   const cityName = cityObj?.name ?? "";
   const countryCode = cityObj?.country?.countryCode ?? "";
   const latitude = cityObj?.latitude ?? "";
@@ -176,7 +183,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
   };
 
   // Handle missing weather data
-  if (!apiResponse) {
+  if (!weather) {
     return (
       <div className="p-6 text-center text-gray-600">
         No weather data available to display.
@@ -185,7 +192,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
   }
 
   // Generate the weather icon URL
-  const iconCode = apiResponse.icon;
+  const iconCode = weather.icon;
 
   const iconUrl = iconCode
     ? `https://openweathermap.org/img/w/${iconCode}.png`
@@ -212,7 +219,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
               <img
                 src={iconUrl}
                 alt={
-                  apiResponse.description ||
+                  weather.description ||
                   "Current weather condition"
                 }
                 className="w-20 h-20 object-contain"
@@ -352,7 +359,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
             <div>
               Humidity{" "}
               <span className="ml-2">
-                {apiResponse.humidity} %
+                {weather.humidity} %
               </span>
             </div>
           </div>
@@ -365,7 +372,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
             <div>
               Wind Speed{" "}
               <span className="ml-2">
-                {apiResponse.windSpeed} m/s
+                {weather.windSpeed} m/s
               </span>
             </div>
           </div>
@@ -421,9 +428,9 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
               Sunrise
 
               <div className="flex ml-2 text-sm">
-                {apiResponse.sunrise
+                {weather.sunrise
                   ? new Date(
-                      apiResponse.sunrise
+                      weather.sunrise
                     ).toLocaleTimeString()
                   : "--"}
               </div>
@@ -439,9 +446,9 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
               Sunset
 
               <div className="flex ml-2 text-sm">
-                {apiResponse.sunset
+                {weather.sunset
                   ? new Date(
-                      apiResponse.sunset
+                      weather.sunset
                     ).toLocaleTimeString()
                   : "--"}
               </div>
@@ -460,7 +467,7 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
               Wind Direction
 
               <div className="flex items-center ml-2 text-sm">
-                {apiResponse.windDirection}
+                {weather.windDirection}
 
                 <div className="text-3xl">
                   <WiDegrees />
@@ -484,6 +491,9 @@ const DisplayWeatherData = ({ apiResponse, weatherData, token, currentUser }) =>
           </div>
         </div>
       </div>
+
+      {/* Unified AI Weather Assistant */}
+      <WeatherAiAssistant weather={weather} source={source} />
     </div>
   );
 };
