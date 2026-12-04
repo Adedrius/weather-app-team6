@@ -139,3 +139,19 @@ Open the application, search for a city, and use the AI Activity Advisor to rece
 ## Conclusion
 
 The AI Activity Advisor enhances WeatherApp by combining real-time weather information with generative artificial intelligence, transforming a traditional weather application into a more interactive and practical decision-making tool.
+
+
+## Research and References
+
+The following technical resources support the implementation
+of the AI Activity Advisor feature:
+
+- [OpenAI API Documentation](https://platform.openai.com/docs/overview) – Generative AI integration.
+- [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat) – AI request and response handling.
+- [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering) – Structuring effective AI prompts.
+- [Vite Proxy Configuration](https://vite.dev/config/server-options.html#server-proxy) – API request forwarding.
+- [Vite Environment Variables](https://vite.dev/guide/env-and-mode) – Environment configuration and credential management.
+- [React Documentation](https://react.dev/) – Frontend component development.
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs) – User interface styling.
+- [OpenWeatherMap API Documentation](https://openweathermap.org/api) – Weather data integration.
+- [MDN Fetch API](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API) – HTTP requests and response handling.
